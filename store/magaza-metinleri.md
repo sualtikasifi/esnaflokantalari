@@ -20,71 +20,72 @@ Gurme
 81 ilde gerçek esnaf lokantaları. İnternetsiz çalışır, tamamen ücretsiz.
 ```
 
-*(71 karakter)*
+*(72 karakter)*
 
 ---
 
 ## Tam açıklama (en fazla 4000 karakter)
 
-```
-Gittiğin şehirde nerede yemek yiyeceğini bilmiyor musun? Gurme,
-Türkiye'nin 81 ilindeki gerçek esnaf lokantalarını cebine getiriyor.
+> "LOKANTA ÖNER" maddesini yalnızca `strings.xml` içindeki `support_email`
+> doldurulduysa bırak; boşken öneriler sana ulaşmaz.
 
-Turistik tuzaklar yok, zincir restoranlar yok. Sadece halkın gittiği,
-yıllardır aynı kalitede yemek yapan gerçek esnaf lokantaları.
+```
+Acıktın ama nerede yiyeceğini bilmiyor musun? Gurme, Türkiye'nin 81 ilindeki
+esnaf lokantalarını sana en yakından başlayarak gösterir.
+
+Kebapçı, çorbacı, pideci, dönerci, köfteci, balıkçı, ev yemekleri... Yaklaşık
+36 bin lokanta cebinde. Büyük fast food zincirleri, oteller ve barlar listede
+yok.
 
 ★ NEDEN BU UYGULAMA?
 
 • İNTERNETSİZ ÇALIŞIR
-Tüm lokanta bilgileri uygulamanın içinde. Yolda, çekmeyen bir yerde, uçakta —
-her yerde açılır. Bekleme yok, dönen çark yok.
+Bütün liste uygulamanın içinde. Yolda, çekmeyen bir yerde de açılır.
+Bekleme yok, dönen çark yok.
 
 • TAMAMEN ÜCRETSİZ
 Reklam yok, abonelik yok, gizli ücret yok.
 
 • GİZLİLİK
-Hesap açman gerekmiyor. Hiçbir veri toplamıyoruz. Konumun cihazından çıkmıyor.
+Hesap açman gerekmiyor. Hiçbir veri toplamıyoruz. Uygulama konumunu kaydetmez,
+hiçbir yere göndermez.
 
 ★ ÖZELLİKLER
 
-• 81 İL
-Türkiye'nin her ilinden özenle seçilmiş esnaf lokantaları. Sadece 4.3 puan ve
-üzeri mekanlar listeye giriyor.
+• YAKINIMDA
+Bulunduğun yere en yakın lokantaları sıralar. Konumunu açmak istemezsen ilini
+ve ilçeni seçmen yeterli.
 
-• YAKINIMDAKİ LOKANTALAR
-Konumuna göre en yakın esnaf lokantalarını mesafeye göre sıralı gösterir.
+• CANIN NE ÇEKİYOR?
+Kebap, çorba, ev yemeği, pide, döner, köfte, balık, kahvaltı, mantı... Türünü
+seç, en yakınını gör.
 
-• BUGÜN NE YESEM?
-Kararsız kaldıysan bir dokunuşla bulunduğun şehirden bir yer önerir.
+• ARAMA
+Lokanta adı, yemek, ilçe ya da şehir yaz: "gebze kebap" gibi.
+
+• YOL TARİFİ VE TELEFON
+Tek dokunuşla yol tarifi al, telefonu listede olan lokantayı ara.
 
 • FAVORİLER
-Beğendiğin mekanları kaydet. Cihazında kalıcı olarak saklanır.
+Beğendiğin yerleri kaydet, telefonunda kalsın.
 
-• YOL TARİFİ VE ARAMA
-Tek dokunuşla haritada aç veya lokantayı ara.
-
-• KENDİ FOTOĞRAFLARINI EKLE
-Gittiğin mekanın fotoğrafını ekleyip listeyi kişiselleştir.
+• RAHAT OKUNUR
+Telefonunun yazısını büyütsen de düzgün görünür. Karanlık tema desteği var.
 
 • LOKANTA ÖNER
-Bildiğin bir yer listede yoksa bize öner, bir sonraki güncellemede ekleyelim.
+Bildiğin bir yer listede yoksa bize öner.
 
-• KATEGORİ FİLTRELERİ
-Kebap, çorba, sulu yemek, ev yemekleri, pide, mantı... Canın ne çekiyorsa.
+★ LİSTE NASIL HAZIRLANIYOR?
 
-★ NASIL SEÇİYORUZ?
-
-Mekanlar Google Haritalar verilerinden derleniyor ve şu kurallarla eleniyor:
-minimum 4.3 puan, yeterli yorum sayısı, zincir restoranlar hariç, kafe ve
-fast-food hariç. Sıralama puanla yorum sayısının dengesine göre yapılıyor —
-yani hem yüksek puanlı hem de gerçekten çok kişinin denediği yerler öne çıkıyor.
-
-Liste düzenli olarak güncelleniyor.
+Lokantalar, kullanımına izin verilen açık verilerden derlenir ve verinin yeni
+sürümleriyle yenilenir. Adından ne sattığı anlaşılan yerler alınır. Uygulama
+puan vermez, lokantaları uzaklığa göre sıralar. Kaynakların tamamı uygulamadaki
+"Hakkında" ekranında.
 
 ★ NOT
 
-Lokanta bilgileri Google Haritalar'dan derlenmiştir. Çalışma saatleri ve
-fiyatlar değişebilir; gitmeden önce mekanı aramanı öneririz.
+Açık veride kapanmış, taşınmış ya da adı değişmiş yerler bulunabilir. Uzaktaki
+bir yere gitmeden önce aramanı öneririz.
 
 Afiyet olsun!
 ```
@@ -115,13 +116,16 @@ yerel lezzetler, Türk mutfağı, nerede yesem, yakınımdaki restoran
 ## Gizlilik politikasını yayımlama
 
 Play Console gizlilik politikası için bir **web adresi** ister. En kolay ücretsiz
-yol GitHub Pages:
+yol GitHub Pages. Ücretsiz hesapta yalnızca herkese açık depoda çalıştığı için
+politikayı bu depodan değil, ayrı bir depodan yayımla; böylece bu depo gizli
+kalabilir:
 
-1. GitHub'da repoya git → **Settings** → **Pages**
-2. **Source** olarak `main` dalını ve `/ (root)` seç → **Save**
-3. `store/gizlilik-politikasi.md` dosyasının adresi şu olur:
-   `https://sualtikasifi.github.io/esnaflokantalari/store/gizlilik-politikasi`
-4. Bu adresi Play Console'a yapıştır
+1. GitHub'da herkese açık yeni bir depo aç, örneğin `gurme-gizlilik`
+2. `store/gizlilik-politikasi.md` içeriğini `index.md` adıyla o depoya ekle
+3. O depoda **Settings** → **Pages** → **Source** olarak `main` dalını ve
+   `/ (root)` seç → **Save**
+4. Birkaç dakika sonra açılan adresi Play Console'a yapıştır:
+   `https://sualtikasifi.github.io/gurme-gizlilik/`
 
 ---
 
@@ -136,7 +140,8 @@ Play Console'da bu formu doldurman gerekiyor. Doğru cevaplar:
 | Veriler aktarım sırasında şifreleniyor mu? | Veri toplanmadığı için geçerli değil |
 | Kullanıcı veri silinmesini isteyebilir mi? | Veri toplanmadığı için geçerli değil |
 
-**Önemli:** Konum izni istiyoruz ama konumu *toplamıyoruz* (cihazdan çıkmıyor).
+**Önemli:** Yalnızca *yaklaşık* konum izni istiyoruz ve konumu *toplamıyoruz*
+(uygulama onu cihazdan dışarı göndermez; internet izni de yoktur).
 Play Console "toplama" ile "erişim"i ayırır — cihazda işlenip gönderilmeyen veri
 "toplama" sayılmaz. Formda konum için "toplanmıyor" işaretle.
 
@@ -156,10 +161,10 @@ Play Console en az **2 telefon ekran görüntüsü** ister (önerilen: 4-8 adet)
 Bunları senin çekmen gerekiyor — telefonunda uygulamayı açıp güç + ses kısma
 tuşlarına birlikte bas. Önerilen ekranlar:
 
-1. Ana sayfa (şehir listesi görünürken)
-2. Bir şehir sayfası (Gaziantep veya Adana iyi durur)
-3. Lokanta detay sayfası
-4. Yakınımdaki lokantalar
-5. Favoriler
+1. Ana sayfa (yakındaki lokantalar görünürken)
+2. "Yakınımda" listesi
+3. Bir yemek türü ("Çorba" ya da "Kebap & Izgara")
+4. Lokanta sayfası
+5. Bir şehir sayfası (Gaziantep veya Adana iyi durur)
 
 Gereksinimler: en az 320 piksel, en fazla 3840 piksel, PNG veya JPEG.
