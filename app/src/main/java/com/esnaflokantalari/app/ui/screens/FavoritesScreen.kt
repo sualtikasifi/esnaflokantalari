@@ -10,18 +10,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,24 +28,23 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.esnaflokantalari.app.model.Restaurant
+import com.esnaflokantalari.app.ui.components.AppTopBar
+import com.esnaflokantalari.app.ui.components.ButtonIcon
 import com.esnaflokantalari.app.ui.components.RestaurantCard
 import com.esnaflokantalari.app.ui.theme.CreamSurface
 import com.esnaflokantalari.app.ui.theme.Terracotta
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FavoritesScreen(
     favorites: List<Restaurant>,
     onRestaurantClick: (String) -> Unit,
-    onToggleFavorite: (String) -> Unit,
+    onToggleFavorite: (Restaurant) -> Unit,
     onExploreClick: () -> Unit,
 ) {
-    Scaffold(
-        topBar = { TopAppBar(title = { Text("Favorilerim") }) },
-    ) { padding ->
+    Scaffold(topBar = { AppTopBar("Favorilerim") }) { padding ->
         if (favorites.isEmpty()) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(padding).padding(28.dp),
+                modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
@@ -73,9 +71,9 @@ fun FavoritesScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp, bottom = 24.dp),
                 )
-                Button(onClick = onExploreClick, shape = RoundedCornerShape(50)) {
-                    Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                    Text("Keşfetmeye Başla")
+                Button(onClick = onExploreClick) {
+                    ButtonIcon(Icons.Filled.Search)
+                    Text("Keşfetmeye başla")
                 }
             }
             return@Scaffold
@@ -84,14 +82,14 @@ fun FavoritesScreen(
         LazyColumn(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.padding(padding),
+            modifier = Modifier.fillMaxSize().padding(padding),
         ) {
             items(favorites, key = { it.id }) { restaurant ->
                 RestaurantCard(
                     restaurant = restaurant,
                     isFavorite = true,
                     onClick = { onRestaurantClick(restaurant.id) },
-                    onToggleFavorite = { onToggleFavorite(restaurant.id) },
+                    onToggleFavorite = { onToggleFavorite(restaurant) },
                 )
             }
         }

@@ -1,6 +1,7 @@
 package com.esnaflokantalari.app.ui.screens
 
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -15,36 +16,36 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import com.esnaflokantalari.app.R
 import com.esnaflokantalari.app.data.Suggestion
+import com.esnaflokantalari.app.ui.components.AppTopBar
+import com.esnaflokantalari.app.ui.sendEmail
 import com.esnaflokantalari.app.ui.theme.Terracotta
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SuggestScreen(
     cityName: String,
@@ -55,24 +56,18 @@ fun SuggestScreen(
     onMarkSent: (String) -> Unit,
 ) {
     val context = LocalContext.current
+    val supportEmail = stringResource(R.string.support_email)
 
-    var name by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("") }
-    var address by remember { mutableStateOf("") }
-    var note by remember { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf("") }
+    var address by rememberSaveable { mutableStateOf("") }
+    var note by rememberSaveable { mutableStateOf("") }
 
     val canSubmit = name.isNotBlank()
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("$cityName · Lokanta Öner") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri")
-                    }
-                },
-            )
+            AppTopBar("Lokanta öner", onBack)
         },
     ) { padding ->
         LazyColumn(
@@ -82,8 +77,13 @@ fun SuggestScreen(
         ) {
             item {
                 Text(
-                    "$cityName'da bildiğin bir esnaf lokantasını bize bildir. " +
-                        "Önerin cihazında saklanır; istersen tek dokunuşla bize gönderirsin.",
+                    if (supportEmail.isNotBlank()) {
+                        "$cityName ilinde bildiğin bir esnaf lokantasını bize bildir. Önerin telefonunda " +
+                            "saklanır; gönder düğmesine basınca bize e-postayla iletirsin."
+                    } else {
+                        "$cityName ilinde bildiğin bir esnaf lokantasını kaydet. Önerin telefonunda " +
+                            "saklanır; istersen paylaşabilirsin."
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -171,10 +171,10 @@ fun SuggestScreen(
                 items(suggestions, key = { it.id }) { suggestion ->
                     SuggestionRow(
                         suggestion = suggestion,
+                        sendLabel = if (supportEmail.isNotBlank()) "Bize gönder" else "Paylaş",
                         onDelete = { onDelete(suggestion.id) },
                         onSend = {
-                            val sent = context.sendSuggestion(suggestion)
-                            if (sent) onMarkSent(suggestion.id)
+                            if (context.sendSuggestion(suggestion, supportEmail)) onMarkSent(suggestion.id)
                         },
                     )
                 }
@@ -184,7 +184,7 @@ fun SuggestScreen(
 }
 
 @Composable
-private fun SuggestionRow(suggestion: Suggestion, onDelete: () -> Unit, onSend: () -> Unit) {
+private fun SuggestionRow(suggestion: Suggestion, sendLabel: String, onDelete: () -> Unit, onSend: () -> Unit) {
     Card(
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
@@ -227,7 +227,7 @@ private fun SuggestionRow(suggestion: Suggestion, onDelete: () -> Unit, onSend: 
                 }
             }
             IconButton(onClick = onSend) {
-                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Bize gönder", tint = Terracotta)
+                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = sendLabel, tint = Terracotta)
             }
             IconButton(onClick = onDelete) {
                 Icon(Icons.Filled.Delete, contentDescription = "Sil")
@@ -237,10 +237,11 @@ private fun SuggestionRow(suggestion: Suggestion, onDelete: () -> Unit, onSend: 
 }
 
 /**
- * Öneriyi paylaşım menüsüyle iletir (e-posta, WhatsApp, notlar...).
- * Sunucu maliyeti olmaması için bilinçli olarak paylaşım kullanılıyor.
+ * Öneriyi destek adresine e-postayla iletir; adres tanımlı değilse paylaşım menüsünü
+ * açar. Sunucu maliyeti olmaması için bilinçli olarak telefonun uygulamaları kullanılıyor.
  */
-private fun android.content.Context.sendSuggestion(suggestion: Suggestion): Boolean {
+private fun Context.sendSuggestion(suggestion: Suggestion, supportEmail: String): Boolean {
+    val subject = "Lokanta önerisi: ${suggestion.name} (${suggestion.city})"
     val body = buildString {
         appendLine("Yeni lokanta önerisi")
         appendLine("Şehir: ${suggestion.city}")
@@ -249,9 +250,11 @@ private fun android.content.Context.sendSuggestion(suggestion: Suggestion): Bool
         if (suggestion.address.isNotBlank()) appendLine("Adres: ${suggestion.address}")
         if (suggestion.note.isNotBlank()) appendLine("Not: ${suggestion.note}")
     }
+    if (supportEmail.isNotBlank()) return sendEmail(supportEmail, subject, body)
+
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_SUBJECT, "Lokanta önerisi: ${suggestion.name} (${suggestion.city})")
+        putExtra(Intent.EXTRA_SUBJECT, subject)
         putExtra(Intent.EXTRA_TEXT, body)
     }
     return try {

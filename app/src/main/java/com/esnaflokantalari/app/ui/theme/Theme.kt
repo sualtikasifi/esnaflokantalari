@@ -21,9 +21,8 @@ private val TerracottaContainerLight = Color(0xFFF6D9CF)
 private val CreamLight = Color(0xFFFBF3EA)
 private val CreamSurfaceLight = Color(0xFFF4E9DE)
 private val OnCreamLight = Color(0xFF241A15)
-private val MutedBrownLight = Color(0xFF7A6A5F)
+private val MutedBrownLight = Color(0xFF685A50) // en koyu zeminde bile en az 4,5:1 karşıtlık
 private val ChipBackgroundLight = Color(0xFFEFE3D6)
-private val StarGoldLight = Color(0xFFC98A16)
 
 // --- Karanlık tema ---
 private val TerracottaDarkMode = Color(0xFFFFB4A6)
@@ -33,7 +32,7 @@ private val BackgroundDarkMode = Color(0xFF1B1512)
 private val OnSurfaceDarkMode = Color(0xFFF0E4DC)
 private val MutedDarkMode = Color(0xFFBCA79B)
 private val ChipBackgroundDarkMode = Color(0xFF3A2E27)
-private val StarGoldDarkMode = Color(0xFFE8BC5A)
+private val SelectedDarkMode = Color(0xFF54433A) // kartın ve alt menünün üstünde de seçilsin
 
 private val LightColors = lightColorScheme(
     primary = TerracottaLight,
@@ -60,7 +59,7 @@ private val DarkColors = darkColorScheme(
     onPrimaryContainer = Color(0xFFFFDAD3),
     secondary = Color(0xFFE7BDB4),
     onSecondary = Color(0xFF44231D),
-    secondaryContainer = ChipBackgroundDarkMode,
+    secondaryContainer = SelectedDarkMode,
     onSecondaryContainer = OnSurfaceDarkMode,
     background = BackgroundDarkMode,
     onBackground = OnSurfaceDarkMode,
@@ -76,7 +75,6 @@ private val DarkColors = darkColorScheme(
  * Böylece karanlık modda da doğru tonlar kullanılır.
  */
 data class AppAccents(
-    val star: Color,
     val chip: Color,
     val brand: Color,
     val brandContainer: Color,
@@ -85,7 +83,6 @@ data class AppAccents(
 
 private val LocalAppAccents: ProvidableCompositionLocal<AppAccents> = compositionLocalOf {
     AppAccents(
-        star = StarGoldLight,
         chip = ChipBackgroundLight,
         brand = TerracottaLight,
         brandContainer = TerracottaContainerLight,
@@ -94,7 +91,6 @@ private val LocalAppAccents: ProvidableCompositionLocal<AppAccents> = compositio
 }
 
 // Ekranlarda kısa yoldan kullanmak için.
-val StarGold: Color @Composable get() = LocalAppAccents.current.star
 val ChipBackground: Color @Composable get() = LocalAppAccents.current.chip
 val Terracotta: Color @Composable get() = LocalAppAccents.current.brand
 val TerracottaContainer: Color @Composable get() = LocalAppAccents.current.brandContainer
@@ -116,7 +112,6 @@ fun EsnafLokantalariTheme(
 ) {
     val accents = if (darkTheme) {
         AppAccents(
-            star = StarGoldDarkMode,
             chip = ChipBackgroundDarkMode,
             brand = TerracottaDarkMode,
             brandContainer = TerracottaContainerDarkMode,
@@ -124,7 +119,6 @@ fun EsnafLokantalariTheme(
         )
     } else {
         AppAccents(
-            star = StarGoldLight,
             chip = ChipBackgroundLight,
             brand = TerracottaLight,
             brandContainer = TerracottaContainerLight,

@@ -14,3 +14,6 @@ keystore.properties
 *.keystore
 *.jks
 __pycache__/
+
+# tools/build_dataset.py'nin indirdiği ham veri (~100 MB)
+tools/data/cache/

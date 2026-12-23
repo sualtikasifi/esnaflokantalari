@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 ve altı için data_extraction_rules.xml ile aynı kurallar. -->
+<full-backup-content>
+    <exclude domain="file" path="datastore/last_city.preferences_pb" />
+    <exclude domain="file" path="last_crash.txt" />
+</full-backup-content>

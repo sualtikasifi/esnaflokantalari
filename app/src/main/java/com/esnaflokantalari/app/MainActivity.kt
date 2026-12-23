@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -26,6 +27,7 @@ import androidx.lifecycle.lifecycleScope
 import com.esnaflokantalari.app.navigation.AppNavigation
 import com.esnaflokantalari.app.ui.AppViewModel
 import com.esnaflokantalari.app.ui.theme.EsnafLokantalariTheme
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -57,6 +59,12 @@ class MainActivity : ComponentActivity() {
         startNormalContent()
     }
 
+    /** Uygulamaya dönüldüğünde yer değişmiş ya da konum ayarlardan açılmış olabilir. */
+    override fun onStart() {
+        super.onStart()
+        if (::viewModel.isInitialized) viewModel.refreshPlaceIfStale()
+    }
+
     private fun startNormalContent() {
         viewModel = ViewModelProvider(this)[AppViewModel::class.java]
 
@@ -65,20 +73,24 @@ class MainActivity : ComponentActivity() {
         var contentReady = false
         splashScreen.setKeepOnScreenCondition { !contentReady }
         lifecycleScope.launch {
-            viewModel.cities.collect { cities ->
-                if (cities.isNotEmpty()) contentReady = true
-            }
+            viewModel.dataset.first { it != null }
+            contentReady = true
         }
 
         // Açılış ekranı sertçe kaybolmasın: logo hafifçe büyüyüp solarak çıksın.
         splashScreen.setOnExitAnimationListener { provider ->
-            val icon = provider.iconView
-            val fade = ObjectAnimator.ofFloat(provider.view, View.ALPHA, 1f, 0f)
-            val scaleX = ObjectAnimator.ofFloat(icon, View.SCALE_X, 1f, 1.12f)
-            val scaleY = ObjectAnimator.ofFloat(icon, View.SCALE_Y, 1f, 1.12f)
+            // Uygulama başka bir uygulamadan açılınca sistem bu ekranı simgesiz gösterebilir;
+            // core-splashscreen 1.0.1 o durumda iconView okunurken çöker.
+            val icon = runCatching { provider.iconView }.getOrNull()
 
             AnimatorSet().apply {
-                playTogether(fade, scaleX, scaleY)
+                playTogether(
+                    listOfNotNull(
+                        ObjectAnimator.ofFloat(provider.view, View.ALPHA, 1f, 0f),
+                        icon?.let { ObjectAnimator.ofFloat(it, View.SCALE_X, 1f, 1.12f) },
+                        icon?.let { ObjectAnimator.ofFloat(it, View.SCALE_Y, 1f, 1.12f) },
+                    ),
+                )
                 duration = 420L
                 interpolator = AccelerateInterpolator()
                 doOnEnd { provider.remove() }
@@ -112,7 +124,10 @@ private fun AnimatorSet.doOnEnd(action: () -> Unit) {
  */
 @androidx.compose.runtime.Composable
 private fun CrashReportScreen(report: String, onContinue: () -> Unit) {
-    Column(modifier = Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(
+        modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
         Text("Uygulama son açılışta kapandı", style = MaterialTheme.typography.titleLarge)
         Text(
             "Bu ekranın görüntüsünü geliştiriciye gönderirsen sorunu bulmak kolaylaşır.",
