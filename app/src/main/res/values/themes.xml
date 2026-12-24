@@ -5,18 +5,20 @@
       core-splashscreen kütüphanesi aynı görünümü taklit eder.
     -->
     <style name="Theme.EsnafLokantalari" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/splash_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="windowSplashScreenBackground">@color/brand_red</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_brand_mark</item>
         <item name="android:windowSplashScreenBrandingImage" tools:targetApi="s">
-            @drawable/ic_branding
+            @drawable/ic_brand_name
         </item>
         <item name="postSplashScreenTheme">@style/Theme.EsnafLokantalari.Main</item>
     </style>
 
+    <!-- Android 12+ açılış ekranı kapanırken çubukların rengini buradan alır; ikisi de yazılı olmalı. -->
     <style name="Theme.EsnafLokantalari.Main" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
         <item name="android:windowBackground">@color/app_background</item>
     </style>
 

@@ -1,6 +1,6 @@
 # Gizlilik Politikası — Gurme
 
-**Son güncelleme:** 23 Aralık 2026
+**Son güncelleme:** 24 Aralık 2026
 
 ## Kısaca
 
@@ -59,7 +59,7 @@ Uygulama hiçbir sunucuya bağlanmaz. Yalnızca siz istediğinizde başka bir
 uygulamayı açar:
 
 - "Yol tarifi" → harita uygulamanız ya da tarayıcınız (lokantanın konumu iletilir)
-- "Yorum ve fotoğraflara haritada bak" → Google Haritalar ya da tarayıcınız
+- "Yorum ve fotoğraflar" → Google Haritalar ya da tarayıcınız
   (lokantanın adı aranır)
 - "Ara" → telefon uygulamanız
 - "Paylaş" → seçtiğiniz uygulama

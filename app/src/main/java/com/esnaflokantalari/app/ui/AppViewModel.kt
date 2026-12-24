@@ -44,6 +44,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val _placeState = MutableStateFlow<PlaceState>(PlaceState.Unknown)
     val placeState: StateFlow<PlaceState> = _placeState.asStateFlow()
 
+    private val currentPlace: Place? get() = (_placeState.value as? PlaceState.Known)?.place
+
     /** Uzaklıkların ölçüldüğü yer; henüz bilinmiyorsa null. */
     private val place: Flow<Place?> = _placeState.map { (it as? PlaceState.Known)?.place }.distinctUntilChanged()
 
@@ -145,13 +147,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun findRestaurant(id: String): Restaurant? {
         val restaurant = _dataset.value?.restaurant(id) ?: favorites.value.firstOrNull { it.id == id }
-        val place = (_placeState.value as? PlaceState.Known)?.place
-        return restaurant?.let { place?.measure(it) ?: it }
+        return restaurant?.let { currentPlace?.measure(it) ?: it }
+    }
+
+    /** Lokantanın hemen çevresindekiler. */
+    suspend fun neighbors(restaurant: Restaurant): List<Restaurant> = withContext(Dispatchers.Default) {
+        _dataset.value?.neighbors(restaurant, NEIGHBOR_COUNT, currentPlace).orEmpty()
     }
 
     suspend fun search(query: String): SearchResults = withContext(Dispatchers.Default) {
-        val place = (_placeState.value as? PlaceState.Known)?.place
-        _dataset.value?.search(query, place) ?: SearchResults()
+        _dataset.value?.search(query, currentPlace) ?: SearchResults()
     }
 
     fun toggleFavorite(restaurant: Restaurant) {
@@ -187,5 +192,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private companion object {
         /** Bu süre içinde ekranlar arasında gezinmek yeni konum araması başlatmaz. */
         const val FRESH_FOR_MS = 2 * 60_000L
+        const val NEIGHBOR_COUNT = 5
     }
 }

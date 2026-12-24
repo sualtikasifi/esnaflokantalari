@@ -2,19 +2,20 @@ package com.esnaflokantalari.app.model
 
 /**
  * Yemek türleri. [key] değerleri tools/build_dataset.py'deki CATEGORY_RULES ile
- * aynı olmalı. Ana sayfadaki seçenekler buradaki sırayla dizilir.
+ * aynı olmalı. Ekrandaki tabelalar buradaki sırayla dizilir; sıra, aynı renkteki
+ * türler yan yana ve üst üste gelmeyecek biçimde seçildi.
  *
- * [illustration], assets/illustrations altındaki çizimin adıdır.
+ * [shortLabel] tabelaların ve düğmelerin üstünde yazar.
  */
-enum class FoodCategory(val key: String, val label: String, val illustration: String = key) {
-    Kebap("kebap", "Kebap & Izgara"),
+enum class FoodCategory(val key: String, val label: String, val shortLabel: String = label) {
+    Lokanta("lokanta", "Lokanta & Ev Yemeği", "Ev yemeği"),
+    Kebap("kebap", "Kebap & Izgara", "Kebap"),
+    Pide("pide", "Pide & Lahmacun", "Pide"),
+    Doner("doner", "Döner & Dürüm", "Döner"),
     Corba("corba", "Çorba"),
-    Lokanta("lokanta", "Lokanta & Ev Yemeği"),
-    Pide("pide", "Pide & Lahmacun"),
-    Doner("doner", "Döner & Dürüm"),
-    Kofte("kofte", "Köfte", illustration = "kebap"),
     Balik("balik", "Balık"),
     Kahvalti("kahvalti", "Kahvaltı"),
+    Kofte("kofte", "Köfte"),
     Manti("manti", "Mantı"),
     ;
 

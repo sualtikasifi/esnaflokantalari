@@ -43,6 +43,14 @@ class Dataset(
             Place(district.center, cityName, districtName, isChosen = true)
         }
 
+    /** Aynı ildeki en yakın lokantalar, kendisi hariç; uzaklıkları [place]'e göre yazılır. */
+    fun neighbors(restaurant: Restaurant, limit: Int, place: Place?): List<Restaurant> =
+        city(restaurant.city)?.restaurants.orEmpty()
+            .filter { it.id != restaurant.id }
+            .nearestTo(restaurant.location)
+            .take(limit)
+            .map { place?.measure(it) ?: it }
+
     fun search(query: String, place: Place?): SearchResults = search.find(query, place)
 }
 

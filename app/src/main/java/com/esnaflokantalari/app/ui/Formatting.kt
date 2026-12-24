@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
+import com.esnaflokantalari.app.R
 import com.esnaflokantalari.app.data.TURKISH
 import com.esnaflokantalari.app.model.Distance
 import com.esnaflokantalari.app.model.GeoPoint
@@ -28,12 +29,17 @@ fun Double.formatDistance(): String = when {
 }
 
 /**
- * Kartlardaki uzaklık. Seçilen ilçenin merkezinden ölçüldüyse "640 m"; cihazın
- * konumundan ölçüldüyse "yaklaşık 2 km", çünkü yaklaşık konum bir kilometreyi
- * bulan bir payla gelir ve daha ince bir sayı yanıltırdı.
+ * Seçilen ilçenin merkezinden ölçüldüyse "640 m"; cihazın konumundan ölçüldüyse
+ * "yaklaşık 2 km", çünkü yaklaşık konum bir kilometreyi bulan bir payla gelir ve
+ * daha ince bir sayı yanıltırdı.
  */
-fun Distance.format(): String =
-    if (fromDistrict != null) meters.formatDistance() else "yaklaşık ${(meters / 1000).roundToInt().coerceAtLeast(1)} km"
+fun Distance.format(): String = format(approximately = "yaklaşık ")
+
+/** Liste satırındaki kısa yazım: "640 m" ya da "~2 km". */
+fun Distance.formatShort(): String = format(approximately = "~")
+
+private fun Distance.format(approximately: String): String =
+    if (fromDistrict != null) meters.formatDistance() else "$approximately${(meters / 1000).roundToInt().coerceAtLeast(1)} km"
 
 /** "Kebap & Izgara, Çorba" */
 fun Restaurant.categoryLabel(): String = categories.joinToString(", ") { it.label }
@@ -41,7 +47,7 @@ fun Restaurant.categoryLabel(): String = categories.joinToString(", ") { it.labe
 /** "Gebze/Kocaeli" */
 fun Restaurant.areaLabel(): String = listOf(district, city).filter { it.isNotBlank() }.joinToString("/")
 
-/** Kartta: "İstanbul Cd No:4, Gebze"; adres bilinmiyorsa "Gebze/Kocaeli". */
+/** Listede: "İstanbul Cd No:4, Gebze"; adres bilinmiyorsa "Gebze/Kocaeli". */
 fun Restaurant.addressLabel(): String =
     if (address.isBlank()) areaLabel() else listOf(address, district).filter { it.isNotBlank() }.joinToString(", ")
 
@@ -94,6 +100,16 @@ fun Context.dial(phone: String) {
     open(Intent.ACTION_DIAL, phoneUri(phone)) || toast("Telefon uygulaması bulunamadı.")
 }
 
+/**
+ * Bize yazılanlar (öneri, hata kaydı): destek adresine e-posta taslağı açar, adres
+ * tanımlı değilse paylaşım menüsünü. Açılabildiyse true. Sunucu maliyeti olmaması
+ * için bilinçli olarak telefonun uygulamaları kullanılıyor.
+ */
+fun Context.sendToSupport(subject: String, body: String): Boolean {
+    val address = getString(R.string.support_email)
+    return if (address.isNotBlank()) sendEmail(address, subject, body) else share(subject, body)
+}
+
 /** E-posta uygulamasını dolu bir taslakla açar; açılabildiyse true. */
 fun Context.sendEmail(address: String, subject: String = "", body: String = ""): Boolean {
     val opened = open(Intent.ACTION_SENDTO, "mailto:$address?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}")
@@ -119,12 +135,22 @@ fun Context.shareRestaurant(restaurant: Restaurant) {
         appendLine("Yol tarifi: ${directionsUrl(restaurant.location)}")
         append("\nGurme uygulamasından paylaşıldı.")
     }
+    share(restaurant.name, text)
+}
+
+private fun Context.share(subject: String, text: String): Boolean {
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_SUBJECT, restaurant.name)
+        putExtra(Intent.EXTRA_SUBJECT, subject)
         putExtra(Intent.EXTRA_TEXT, text)
     }
-    startActivity(Intent.createChooser(intent, "Paylaş"))
+    return try {
+        startActivity(Intent.createChooser(intent, "Paylaş"))
+        true
+    } catch (e: ActivityNotFoundException) {
+        toast("Paylaşmak için uygulama bulunamadı.")
+        false
+    }
 }
 
 /** Açabildiyse true. */

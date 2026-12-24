@@ -1,0 +1,19 @@
+<!-- Kapalı uçlu pide. Renk, kullanıldığı tabeladan gelir. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <group
+        android:pivotX="24"
+        android:pivotY="24"
+        android:rotation="-20">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M0 24C0.2 21.4 3 21.4 5 20.2C10 13.92 16 12 24 12C32 12 38 13.92 43 20.2C45 21.4 47.8 21.4 48 24C47.8 26.6 45 26.6 43 27.8C38 34.08 32 36 24 36C16 36 10 34.08 5 27.8C3 26.6 0.2 26.6 0 24ZM6.5 24C13.5 14.64 34.5 14.64 41.5 24C34.5 33.36 13.5 33.36 6.5 24Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M12.6 24A2 2 0 1 0 16.6 24A2 2 0 1 0 12.6 24ZM17.7 21A2.1 2.1 0 1 0 21.9 21A2.1 2.1 0 1 0 17.7 21ZM18.3 27A2.1 2.1 0 1 0 22.5 27A2.1 2.1 0 1 0 18.3 27ZM23.5 24A2.3 2.3 0 1 0 28.1 24A2.3 2.3 0 1 0 23.5 24ZM28.5 20.9A1.9 1.9 0 1 0 32.3 20.9A1.9 1.9 0 1 0 28.5 20.9ZM29 26.9A2 2 0 1 0 33 26.9A2 2 0 1 0 29 26.9ZM33.4 24A1.6 1.6 0 1 0 36.6 24A1.6 1.6 0 1 0 33.4 24Z" />
+    </group>
+</vector>

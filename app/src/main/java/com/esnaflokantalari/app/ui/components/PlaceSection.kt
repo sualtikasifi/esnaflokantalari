@@ -1,49 +1,46 @@
 package com.esnaflokantalari.app.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.EditLocationAlt
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.rounded.LocationOff
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.esnaflokantalari.app.model.Place
 import com.esnaflokantalari.app.ui.LocationProblem
 import com.esnaflokantalari.app.ui.PlaceState
 import com.esnaflokantalari.app.ui.openAppSettings
 import com.esnaflokantalari.app.ui.openLocationSettings
-import com.esnaflokantalari.app.ui.theme.Terracotta
-import com.esnaflokantalari.app.ui.theme.TerracottaContainer
+import com.esnaflokantalari.app.ui.theme.SignColor
 
 /** Yer bilgisini isteyen ekranların ViewModel'e ilettikleri. */
 class PlaceActions(
@@ -56,151 +53,176 @@ private class LocationStep(val label: String, val icon: ImageVector, val onClick
 
 /** Konum düğmesi: sorun yalnızca ayarlardan çözülüyorsa oraya götürür, yoksa konumu ister. */
 @Composable
-private fun locationStep(
-    problem: LocationProblem?,
-    actions: PlaceActions,
-    label: String,
-    icon: ImageVector,
-): LocationStep {
+private fun locationStep(problem: LocationProblem?, actions: PlaceActions): LocationStep {
     val context = LocalContext.current
     val requestLocation = rememberLocationRequest(actions.onUseLocation, actions.onLocationDenied)
     return when (problem) {
+        null -> LocationStep("Konumumu kullan", Icons.Rounded.MyLocation, requestLocation)
         LocationProblem.PermissionBlocked ->
-            LocationStep("Uygulama ayarlarını aç", Icons.Filled.Settings) { context.openAppSettings() }
+            LocationStep("Uygulama ayarlarını aç", Icons.Rounded.Settings) { context.openAppSettings() }
         LocationProblem.ServiceDisabled ->
-            LocationStep("Konum ayarlarını aç", Icons.Filled.Settings) { context.openLocationSettings() }
-        else -> LocationStep(label, icon, requestLocation)
+            LocationStep("Konum ayarlarını aç", Icons.Rounded.Settings) { context.openLocationSettings() }
+        else -> LocationStep("Tekrar dene", Icons.Rounded.Refresh, requestLocation)
     }
 }
 
 /**
- * Yer henüz bilinmiyorken yakındaki lokantaların yerinde durur: konumu kullan ya
+ * Yer henüz bilinmiyorken lokantaların yerinde duran büyük tabela: konumu kullan ya
  * da il/ilçe seç. Konum aranıyorsa bunu, bulunamadıysa nedenini söyler.
  */
 @Composable
 fun PlacePrompt(state: PlaceState, actions: PlaceActions, modifier: Modifier = Modifier) {
+    val color = SignColor.Blue
     val isLocating = state is PlaceState.Locating
     val problem = (state as? PlaceState.Failed)?.problem
-    val step = locationStep(
-        problem,
-        actions,
-        label = if (problem == null) "Konumumu kullan" else "Tekrar dene",
-        icon = Icons.Filled.MyLocation,
-    )
+    val step = locationStep(problem, actions)
 
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        modifier = modifier.fillMaxWidth(),
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .sign(color, corner = 22.dp, rim = 7.dp, line = 2.dp)
+            .padding(horizontal = 26.dp, vertical = 26.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Box(
-                    modifier = Modifier.size(64.dp).clip(CircleShape).background(TerracottaContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Filled.LocationOn, contentDescription = null, tint = Terracotta, modifier = Modifier.size(30.dp))
-                }
-                if (isLocating) CircularProgressIndicator(modifier = Modifier.size(64.dp), strokeWidth = 3.dp)
-            }
-            Text(
-                when {
-                    isLocating -> "Konumun bulunuyor…"
-                    problem != null -> "Konum alınamadı"
-                    else -> "Yakınındaki lokantaları bul"
-                },
-                style = MaterialTheme.typography.titleLarge,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
-            )
-            Text(
-                when {
-                    isLocating -> "Birkaç saniye sürebilir."
-                    problem != null -> problem.message
-                    else -> "Uygulama konumunu kaydetmez, hiçbir yere göndermez."
-                },
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 6.dp, bottom = 14.dp),
-            )
+        SignTitle(
+            when {
+                isLocating -> "Konumun bulunuyor"
+                problem != null -> "Konum alınamadı"
+                else -> "Yakınındaki lokantayı bul"
+            },
+            color.content,
+            maxSize = 40,
+            maxLines = 3,
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        Text(
+            when {
+                isLocating -> "Birkaç saniye sürebilir."
+                problem != null -> problem.message
+                else -> "Kebapçı, çorbacı, pideci, ev yemeği… 81 ilin lokantaları telefonunda, internet gerekmez."
+            },
+            style = MaterialTheme.typography.bodyLarge,
+            color = color.content,
+        )
 
-            if (!isLocating) {
-                Button(onClick = step.onClick, modifier = Modifier.fillMaxWidth()) {
-                    ButtonIcon(step.icon)
-                    Text(step.label)
+        Column(modifier = Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (isLocating) {
+                CircularProgressIndicator(color = color.content, strokeWidth = 3.dp, modifier = Modifier.size(40.dp))
+            } else {
+                Button(
+                    onClick = step.onClick,
+                    shape = MaterialTheme.shapes.medium,
+                    colors = ButtonDefaults.buttonColors(containerColor = color.content, contentColor = color.background),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+                ) {
+                    Icon(step.icon, contentDescription = null, modifier = Modifier.padding(end = 10.dp).size(22.dp))
+                    Text(step.label, textAlign = TextAlign.Center)
                 }
             }
-            OutlinedButton(
-                onClick = actions.onPickPlace,
-                // Büyük yazıda düğmeler dokunma payını doldurur; birbirine değmesin.
-                modifier = Modifier.fillMaxWidth().padding(top = if (isLargeText()) 8.dp else 0.dp),
-            ) {
-                ButtonIcon(Icons.Filled.EditLocationAlt)
-                Text("İl ve ilçe seç")
-            }
+            SignOutlineButton("İl ve ilçe seç", Icons.Rounded.Map, color.content, actions.onPickPlace)
+        }
+
+        if (state is PlaceState.Unknown) {
+            Text(
+                "Konumun telefonundan çıkmaz, kaydedilmez.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = color.content,
+            )
         }
     }
 }
 
-/** Listenin nereye göre sıralandığını söyler; yeri değiştirmeyi ve yenilemeyi sağlar. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun PlaceBar(state: PlaceState.Known, actions: PlaceActions, modifier: Modifier = Modifier) {
-    val place = state.place
-    val step = locationStep(
-        state.problem,
-        actions,
-        label = when {
-            state.refreshing -> "Aranıyor…"
-            place.isChosen -> "Konumumu kullan"
-            else -> "Yenile"
-        },
-        icon = if (place.isChosen) Icons.Filled.MyLocation else Icons.Filled.Refresh,
-    )
+private fun SignOutlineButton(text: String, icon: ImageVector, color: Color, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .border(1.5.dp, color, MaterialTheme.shapes.medium)
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 54.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
+        Text(text, style = MaterialTheme.typography.labelLarge, color = color)
+    }
+}
 
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                if (place.isChosen) Icons.Filled.LocationOn else Icons.Filled.MyLocation,
-                contentDescription = null,
-                tint = Terracotta,
-            )
-            Column(modifier = Modifier.padding(start = 10.dp)) {
-                Text(
-                    if (place.isChosen) "${place.district}, ${place.city}" else "${place.district}, ${place.city} civarı",
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    if (place.isChosen) {
-                        "Seçtiğin ilçenin merkezine en yakından başlayarak"
-                    } else {
-                        "Sana en yakından başlayarak. Uzaklıklar yaklaşıktır."
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        state.problem?.let { problem ->
+/** Listenin nereye göre sıralandığını gösteren mavi yer tabelası; dokununca yer değiştirilir. */
+@Composable
+fun PlaceSign(state: PlaceState.Known, onChange: () -> Unit, modifier: Modifier = Modifier) {
+    val color = SignColor.Blue
+    val place = state.place
+    val name: @Composable (Modifier) -> Unit = {
+        Column(it, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            SignTitle(place.signName(), color.content, maxSize = 38, maxLines = if (isLargeText()) 2 else 1)
             Text(
-                problem.message,
+                when {
+                    state.refreshing -> "Konumun yenileniyor…"
+                    place.isChosen -> "${place.signDetail()} · ilçe merkezine göre"
+                    else -> "${place.signDetail()} · yaklaşık konumuna göre"
+                },
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(top = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                color = color.content,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            TextButton(onClick = step.onClick, enabled = !state.refreshing) {
-                ButtonIcon(step.icon)
-                Text(step.label)
-            }
-            TextButton(onClick = actions.onPickPlace) {
-                ButtonIcon(Icons.Filled.EditLocationAlt)
-                Text("Yeri değiştir")
-            }
+    }
+    val frame = modifier
+        .fillMaxWidth()
+        .sign(color, corner = 18.dp, rim = 5.dp, line = 2.dp)
+        .clickable(onClickLabel = "Yeri değiştir", role = Role.Button, onClick = onChange)
+        .padding(start = 20.dp, end = 18.dp, top = 15.dp, bottom = 15.dp)
+
+    if (isLargeText()) {
+        Column(frame, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            name(Modifier.fillMaxWidth())
+            ChangeLabel(color)
         }
+    } else {
+        Row(frame, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            name(Modifier.weight(1f))
+            ChangeLabel(color)
+        }
+    }
+}
+
+/** Dokunulan yer tabelanın tamamı; bu yalnızca dokunulabildiğini gösterir. */
+@Composable
+private fun ChangeLabel(color: SignColor) {
+    Text(
+        "Değiştir",
+        style = MaterialTheme.typography.labelMedium,
+        color = color.background,
+        modifier = Modifier
+            .clip(MaterialTheme.shapes.small)
+            .background(color.content)
+            .padding(horizontal = 13.dp, vertical = 10.dp),
+    )
+}
+
+/** "Merkez" onlarca ilde var; tabelada tek başına bir yeri anlatmaz. */
+private fun Place.signName(): String = if (district == "Merkez") city else district
+private fun Place.signDetail(): String = if (district == "Merkez") "Merkez" else city
+
+/** Son konum denemesi başarısız olduysa nedeni ve çözümü; liste önceki yere göre durur. */
+@Composable
+fun PlaceProblem(problem: LocationProblem, actions: PlaceActions, modifier: Modifier = Modifier) {
+    val step = locationStep(problem, actions)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(Icons.Rounded.LocationOff, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+            Text(problem.message, modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
+        }
+        SecondaryButton(step.label, step.onClick, Modifier.fillMaxWidth(), step.icon)
     }
 }

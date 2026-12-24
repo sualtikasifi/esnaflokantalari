@@ -1,0 +1,14 @@
+<!-- İnce belli çay bardağı: kahvaltı. Renk, kullanıldığı tabeladan gelir. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12.4 3H35.6C36.5 3 37 3.7 36.8 4.6C35.6 11 31.4 13.6 31.4 19C31.4 23.6 35 25.6 35 30.6C35 35.4 33.4 38 30.8 38H17.2C14.6 38 13 35.4 13 30.6C13 25.6 16.6 23.6 16.6 19C16.6 13.6 12.4 11 11.2 4.6C11 3.7 11.5 3 12.4 3ZM14.1 5.8H33.9C33.4 7.9 32.7 9.6 31.8 11.4H16.2C15.3 9.6 14.6 7.9 14.1 5.8ZM17.6 28C18.1 25.8 19.4 24.2 20.2 22.2L22.6 23.1C21.9 24.9 20.8 26.5 20.3 28.4C20 29.9 20.1 31.3 20.5 32.7L18 33.5C17.4 31.7 17.2 29.8 17.6 28Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M8.6 41H39.4C40.4 41 41 41.9 40.4 42.7C39.1 44.6 37.2 45.6 34.8 45.6H13.2C10.8 45.6 8.9 44.6 7.6 42.7C7 41.9 7.6 41 8.6 41Z" />
+</vector>

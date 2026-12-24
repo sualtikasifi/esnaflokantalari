@@ -52,14 +52,14 @@ class ShippedDatasetTest {
         for (source in dataset.sources) {
             assertNotNull("$source için lisansına bakıp DataSource'a eklemelisin", DataSource.fromKey(source))
         }
-        val texts = License.entries.mapNotNull { it.asset } + DataSource.FOURSQUARE_NOTICE
+        val font = "licenses/ofl-1.1-barlow.txt"
+        val texts = License.entries.mapNotNull { it.asset } + DataSource.FOURSQUARE_NOTICE + font
         for (asset in texts) assertTrue(asset, File("src/main/assets/$asset").length() > 1_000)
     }
 
     @Test
-    fun `her yemek turunun cizimi var`() {
+    fun `her yemek turunden yeterince lokanta var`() {
         for (category in FoodCategory.entries) {
-            assertTrue(category.name, File("src/main/assets/illustrations/${category.illustration}.png").exists())
             assertTrue(category.name, dataset.restaurants.count { category in it.categories } > 100)
         }
     }
@@ -83,6 +83,21 @@ class ShippedDatasetTest {
         val soups = dataset.surroundings(dataset.placeAt("Ankara", "Çankaya")!!).nearest(limit = 30, FoodCategory.Corba)
         assertEquals(30, soups.size)
         assertTrue(soups.all { FoodCategory.Corba in it.categories })
+    }
+
+    @Test
+    fun `lokantanin cevresinde kendisi disindaki en yakinlar gosterilir`() {
+        val gebze = dataset.placeAt("Kocaeli", "Gebze")!!
+        val restaurant = dataset.surroundings(gebze).nearest(limit = 1).single()
+        val neighbors = dataset.neighbors(restaurant, limit = 5, gebze)
+        val fromRestaurant = neighbors.map { restaurant.location.distanceTo(it.location) }
+
+        assertEquals(5, neighbors.size)
+        assertTrue(neighbors.none { it.id == restaurant.id })
+        assertEquals(fromRestaurant.sorted(), fromRestaurant)
+        // Yazılan uzaklık öteki listelerdeki gibi kullanıcının yerinden ölçülür.
+        assertEquals(gebze.point.distanceTo(neighbors[0].location), neighbors[0].distance!!.meters, 0.01)
+        assertNull(dataset.neighbors(restaurant, limit = 5, place = null).first().distance)
     }
 
     @Test

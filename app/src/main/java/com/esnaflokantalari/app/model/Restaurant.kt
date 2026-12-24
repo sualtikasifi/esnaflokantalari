@@ -12,7 +12,10 @@ data class Restaurant(
     val location: GeoPoint,
     /** Kullanıcının bulunduğu ya da seçtiği yere uzaklık; yer bilinmiyorsa boş. */
     val distance: Distance? = null,
-)
+) {
+    /** Tabelasının rengini ve çizimini veren tür. Eski sürümde kaydedilmiş bir favoride tür bulunmayabilir. */
+    val mainCategory: FoodCategory get() = categories.firstOrNull() ?: FoodCategory.Lokanta
+}
 
 /**
  * Kuş uçuşu uzaklık. [fromDistrict] doluysa o ilçenin merkezinden ölçülmüştür;

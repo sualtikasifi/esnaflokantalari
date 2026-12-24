@@ -1,22 +1,40 @@
 package com.esnaflokantalari.app.navigation
 
 import android.net.Uri
-import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.NearMe
+import androidx.compose.material.icons.outlined.LocationCity
+import androidx.compose.material.icons.outlined.NearMe
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.LocationCity
+import androidx.compose.material.icons.rounded.NearMe
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,13 +45,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -42,24 +64,26 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.esnaflokantalari.app.data.equalsTr
 import com.esnaflokantalari.app.model.FoodCategory
+import com.esnaflokantalari.app.model.Restaurant
 import com.esnaflokantalari.app.ui.AppViewModel
 import com.esnaflokantalari.app.ui.PlaceState
 import com.esnaflokantalari.app.ui.components.PlaceActions
 import com.esnaflokantalari.app.ui.screens.AboutScreen
+import com.esnaflokantalari.app.ui.screens.CategoryScreen
+import com.esnaflokantalari.app.ui.screens.CitiesScreen
 import com.esnaflokantalari.app.ui.screens.CityScreen
 import com.esnaflokantalari.app.ui.screens.FavoritesScreen
 import com.esnaflokantalari.app.ui.screens.HomeScreen
 import com.esnaflokantalari.app.ui.screens.LicenseScreen
 import com.esnaflokantalari.app.ui.screens.LocationPickerScreen
-import com.esnaflokantalari.app.ui.screens.NearbyScreen
 import com.esnaflokantalari.app.ui.screens.RestaurantDetailScreen
 import com.esnaflokantalari.app.ui.screens.SearchScreen
 import com.esnaflokantalari.app.ui.screens.SuggestScreen
 
 private object Routes {
     const val HOME = "home"
+    const val CITIES = "cities"
     const val FAVORITES = "favorites"
-    const val NEARBY = "nearby"
     const val SEARCH = "search"
     const val LOCATION_PICKER = "location_picker"
     const val ABOUT = "about"
@@ -77,13 +101,20 @@ private object Routes {
     fun license(asset: String) = "license/${Uri.encode(asset)}"
 }
 
-private data class BottomTab(val route: String, val label: String, val icon: ImageVector)
-
-private val bottomTabs = listOf(
-    BottomTab(Routes.HOME, "Ana Sayfa", Icons.Filled.Home),
-    BottomTab(Routes.NEARBY, "Yakınımda", Icons.Filled.NearMe),
-    BottomTab(Routes.FAVORITES, "Favoriler", Icons.Filled.Favorite),
+private class Tab(
+    val route: String,
+    val label: String,
+    val icon: ImageVector,
+    val selectedIcon: ImageVector,
 )
+
+private val tabs = listOf(
+    Tab(Routes.HOME, "Yakınımda", Icons.Outlined.NearMe, Icons.Rounded.NearMe),
+    Tab(Routes.CITIES, "Şehirler", Icons.Outlined.LocationCity, Icons.Rounded.LocationCity),
+    Tab(Routes.FAVORITES, "Favoriler", Icons.Rounded.FavoriteBorder, Icons.Rounded.Favorite),
+)
+
+private val NavBackStackEntry.isTab: Boolean get() = tabs.any { it.route == destination.route }
 
 @Composable
 fun AppNavigation(viewModel: AppViewModel = viewModel()) {
@@ -96,14 +127,13 @@ fun AppNavigation(viewModel: AppViewModel = viewModel()) {
     val suggestions by viewModel.suggestions.collectAsState()
 
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = backStackEntry?.destination
 
     // Üst üste iki dokunuş aynı ekranı iki kez açmaz.
     fun open(route: String) = navController.navigate(route) { launchSingleTop = true }
 
-    // Ekran kendi adıyla kapatılır: geri okuna iki kez basmak altındaki ekranı da kapatmaz.
+    // Yalnızca hâlâ üstteyken: geri okuna iki kez basmak altındaki ekranı da kapatmaz.
     fun close(entry: NavBackStackEntry): () -> Unit =
-        { navController.popBackStack(entry.destination.id, inclusive = true) }
+        { if (navController.currentBackStackEntry?.id == entry.id) navController.popBackStack() }
 
     fun goToTab(route: String) {
         navController.navigate(route) {
@@ -114,6 +144,8 @@ fun AppNavigation(viewModel: AppViewModel = viewModel()) {
     }
 
     val openRestaurant: (String) -> Unit = { open(Routes.restaurant(it)) }
+    val openCity: (String, String?) -> Unit = { city, district -> open(Routes.city(city, district)) }
+    val openCategory: (FoodCategory) -> Unit = { open(Routes.category(it)) }
     val placeActions = remember(navController) {
         PlaceActions(
             onUseLocation = viewModel::useDeviceLocation,
@@ -122,99 +154,78 @@ fun AppNavigation(viewModel: AppViewModel = viewModel()) {
         )
     }
 
+    val showTabs = backStackEntry?.isTab == true
+    // Yan çevrilmiş telefonda yükseklik, tablette ise elin altı kıymetli: sekmeler yana geçer.
+    val useRail = LocalConfiguration.current.screenWidthDp >= 600
+    val isSelected: (Tab) -> Boolean = { it.route == backStackEntry?.destination?.route }
+    val onTabClick: (Tab) -> Unit = { goToTab(it.route) }
+
     Scaffold(
+        // Yan çevrilmiş telefonda içerik kamera çentiğinin ve gezinme çubuğunun altında kalmasın.
         modifier = Modifier
-            // Yan çevrilmiş telefonda içerik kamera çentiğinin altında kalmasın.
-            .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
-            // Klavye açılınca yazılan alan üstünde kalsın.
-            .imePadding(),
-        // Her ekranın kendi üst app bar'ı zaten durum çubuğu payını (status bar
-        // inset) uyguluyor. Bu dış Scaffold da aynı payı uygularsa üstte
-        // çift boşluk oluşuyordu — bu yüzden üst/yan insets'i burada sıfırlıyoruz,
-        // sadece alt gezinme çubuğu kendi payını korusun.
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+            .then(if (showTabs && !useRail) Modifier else Modifier.veiledBehindSystemButtons()),
+        // Durum çubuğu payını her ekran kendisi bırakıyor; burada da bırakılırsa üstte
+        // çift boşluk oluşur. Alt gezinme çubuğu kendi payını korur.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = {
-            val onTab = bottomTabs.any { tab ->
-                currentDestination?.hierarchy?.any { it.route == tab.route } == true
-            }
-            if (onTab) {
-                NavigationBar {
-                    bottomTabs.forEach { tab ->
-                        val selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = { goToTab(tab.route) },
-                            icon = { Icon(tab.icon, contentDescription = null) },
-                            label = { TabLabel(tab.label) },
-                        )
-                    }
-                }
-            }
-        },
+        bottomBar = { if (showTabs && !useRail) BottomTabs(isSelected, onTabClick) },
     ) { scaffoldPadding ->
         // Alt menünün kapladığı pay tüketildi olarak bildirilir; yoksa ekranlar onu bir daha ekler.
-        Box(modifier = Modifier.padding(scaffoldPadding).consumeWindowInsets(scaffoldPadding)) {
+        // Klavye içeriği yukarı iter, alt menüyü itmez: menü klavyenin arkasında kalır.
+        Row(modifier = Modifier.padding(scaffoldPadding).consumeWindowInsets(scaffoldPadding).imePadding()) {
+            if (showTabs && useRail) SideTabs(isSelected, onTabClick)
             NavHost(
                 navController = navController,
                 startDestination = Routes.HOME,
+                modifier = Modifier.weight(1f),
+                // Sekmeler yerinde değişir, açılan sayfa sağdan hafifçe kayarak gelir.
+                enterTransition = { if (targetState.isTab) fadeIn(tween(FADE_MS)) else pageIn() },
+                exitTransition = { fadeOut(tween(FADE_MS)) },
+                popEnterTransition = { fadeIn(tween(FADE_MS)) },
+                popExitTransition = { if (initialState.isTab) fadeOut(tween(FADE_MS)) else pageOut() },
             ) {
                 composable(Routes.HOME) {
+                    LaunchedEffect(Unit) { viewModel.refreshPlaceIfStale() }
                     HomeScreen(
-                        dataset = dataset,
                         placeState = placeState,
                         placeActions = placeActions,
-                        onCityClick = { open(Routes.city(it)) },
                         onSearchClick = { open(Routes.SEARCH) },
+                        onCategoryClick = openCategory,
                         onRestaurantClick = openRestaurant,
-                        onCategoryClick = { open(Routes.category(it)) },
-                        onNearbyClick = { goToTab(Routes.NEARBY) },
                         onAboutClick = { open(Routes.ABOUT) },
                     )
                 }
 
-                composable(Routes.NEARBY) {
-                    LaunchedEffect(Unit) { viewModel.refreshPlaceIfStale() }
-                    NearbyScreen(
-                        title = "Yakınımda",
-                        category = null,
-                        placeState = placeState,
-                        favoriteIds = favoriteIds,
-                        placeActions = placeActions,
-                        onToggleFavorite = viewModel::toggleFavorite,
-                        onRestaurantClick = openRestaurant,
-                    )
-                }
-
-                composable(Routes.CATEGORY) { entry ->
-                    val category = FoodCategory.fromKey(entry.argument("key")) ?: return@composable
-                    LaunchedEffect(Unit) { viewModel.refreshPlaceIfStale() }
-                    NearbyScreen(
-                        title = category.label,
-                        category = category,
-                        placeState = placeState,
-                        favoriteIds = favoriteIds,
-                        placeActions = placeActions,
-                        onToggleFavorite = viewModel::toggleFavorite,
-                        onRestaurantClick = openRestaurant,
-                        onBack = close(entry),
-                    )
+                composable(Routes.CITIES) {
+                    CitiesScreen(cities = dataset?.cities.orEmpty(), onCityClick = openCity)
                 }
 
                 composable(Routes.FAVORITES) {
                     FavoritesScreen(
                         favorites = favorites,
                         onRestaurantClick = openRestaurant,
-                        onToggleFavorite = viewModel::toggleFavorite,
                         onExploreClick = { goToTab(Routes.HOME) },
+                    )
+                }
+
+                composable(Routes.CATEGORY) { entry ->
+                    val category = FoodCategory.fromKey(entry.argument("key")) ?: return@composable
+                    LaunchedEffect(Unit) { viewModel.refreshPlaceIfStale() }
+                    CategoryScreen(
+                        category = category,
+                        placeState = placeState,
+                        placeActions = placeActions,
+                        onRestaurantClick = openRestaurant,
+                        onBack = close(entry),
                     )
                 }
 
                 composable(Routes.SEARCH) { entry ->
                     SearchScreen(
-                        cities = dataset?.cities.orEmpty(),
                         search = viewModel::search,
                         onBack = close(entry),
-                        onCityClick = { city, district -> open(Routes.city(city, district)) },
+                        onCategoryClick = openCategory,
+                        onCityClick = openCity,
                         onRestaurantClick = openRestaurant,
                     )
                 }
@@ -245,9 +256,7 @@ fun AppNavigation(viewModel: AppViewModel = viewModel()) {
                         city = city,
                         initialDistrict = entry.argument("district").ifEmpty { null },
                         place = (placeState as? PlaceState.Known)?.place,
-                        favoriteIds = favoriteIds,
                         suggestionCount = suggestions.count { it.city.equalsTr(city.name) },
-                        onToggleFavorite = viewModel::toggleFavorite,
                         onBack = close(entry),
                         onRestaurantClick = openRestaurant,
                         onSuggestClick = { open(Routes.suggest(city.name)) },
@@ -275,10 +284,18 @@ fun AppNavigation(viewModel: AppViewModel = viewModel()) {
                     val restaurant by produceState(viewModel.findRestaurant(id), dataset, placeState, favorites) {
                         value = viewModel.findRestaurant(id) ?: value
                     }
+                    val neighbors by produceState(emptyList<Restaurant>(), restaurant) {
+                        value = restaurant?.let { viewModel.neighbors(it) }.orEmpty()
+                    }
                     RestaurantDetailScreen(
                         restaurant = restaurant,
+                        neighbors = neighbors,
                         isFavorite = id in favoriteIds,
                         onToggleFavorite = { restaurant?.let(viewModel::toggleFavorite) },
+                        // Komşu lokanta bu sayfanın üstüne açılır; geri dönünce buraya gelinir.
+                        onRestaurantClick = {
+                            if (navController.currentBackStackEntry?.id == entry.id) navController.navigate(Routes.restaurant(it))
+                        },
                         onBack = close(entry),
                     )
                 }
@@ -297,14 +314,89 @@ fun AppNavigation(viewModel: AppViewModel = viewModel()) {
     }
 }
 
-/** Üç ad yan yana sığsın diye alt menüdeki yazı en çok bir buçuk katına büyür. */
+private const val FADE_MS = 150
+private const val SLIDE_MS = 220
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.pageIn() =
+    slideInHorizontally(tween(SLIDE_MS)) { it / 10 } + fadeIn(tween(SLIDE_MS))
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.pageOut() =
+    slideOutHorizontally(tween(SLIDE_MS)) { it / 10 } + fadeOut(tween(FADE_MS))
+
+/**
+ * Listeler ekranın en altına kadar uzanır. Orada geri ve ana ekran düğmeleri varsa arkalarından geçen
+ * yazılarla karışmasınlar diye sayfa renginde bir perde çekilir; parmakla kaydırarak gezinmede perde yoktur.
+ */
+@Composable
+private fun Modifier.veiledBehindSystemButtons(): Modifier {
+    val color = MaterialTheme.colorScheme.background.copy(alpha = 0.92f)
+    val height = WindowInsets.tappableElement.getBottom(LocalDensity.current).toFloat()
+    return drawWithContent {
+        drawContent()
+        drawRect(color, topLeft = Offset(0f, size.height - height), size = Size(size.width, height))
+    }
+}
+
+@Composable
+private fun BottomTabs(isSelected: (Tab) -> Boolean, onClick: (Tab) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Column {
+        HorizontalDivider(color = colors.outlineVariant)
+        NavigationBar(containerColor = colors.surface, tonalElevation = 0.dp) {
+            tabs.forEach { tab ->
+                val selected = isSelected(tab)
+                NavigationBarItem(
+                    selected = selected,
+                    onClick = { onClick(tab) },
+                    icon = { Icon(if (selected) tab.selectedIcon else tab.icon, contentDescription = null) },
+                    label = { TabLabel(tab.label) },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = colors.tertiary,
+                        selectedTextColor = colors.tertiary,
+                        indicatorColor = colors.tertiary.copy(alpha = 0.12f),
+                        unselectedIconColor = colors.onSurfaceVariant,
+                        unselectedTextColor = colors.onSurfaceVariant,
+                    ),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SideTabs(isSelected: (Tab) -> Boolean, onClick: (Tab) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    NavigationRail(containerColor = colors.background) {
+        Spacer(Modifier.weight(1f))
+        tabs.forEach { tab ->
+            val selected = isSelected(tab)
+            NavigationRailItem(
+                selected = selected,
+                onClick = { onClick(tab) },
+                icon = { Icon(if (selected) tab.selectedIcon else tab.icon, contentDescription = null) },
+                label = { TabLabel(tab.label) },
+                colors = NavigationRailItemDefaults.colors(
+                    selectedIconColor = colors.tertiary,
+                    selectedTextColor = colors.tertiary,
+                    indicatorColor = colors.tertiary.copy(alpha = 0.12f),
+                    unselectedIconColor = colors.onSurfaceVariant,
+                    unselectedTextColor = colors.onSurfaceVariant,
+                ),
+            )
+        }
+        Spacer(Modifier.weight(1f))
+    }
+}
+
+/** Üç ad yan yana sığsın diye sekmelerdeki yazı en çok bir buçuk katına, dar ekranda daha azına büyür. */
 @Composable
 private fun TabLabel(text: String) {
     val density = LocalDensity.current
+    val maxScale = (LocalConfiguration.current.screenWidthDp / 240f).coerceAtMost(1.5f)
     CompositionLocalProvider(
-        LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.5f)),
+        LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(maxScale)),
     ) {
-        Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

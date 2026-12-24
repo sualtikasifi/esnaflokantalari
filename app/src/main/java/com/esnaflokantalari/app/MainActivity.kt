@@ -2,30 +2,44 @@ package com.esnaflokantalari.app
 
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
+import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.animation.AccelerateInterpolator
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.esnaflokantalari.app.navigation.AppNavigation
 import com.esnaflokantalari.app.ui.AppViewModel
+import com.esnaflokantalari.app.ui.components.PrimaryButton
+import com.esnaflokantalari.app.ui.components.SecondaryButton
+import com.esnaflokantalari.app.ui.components.readableWidth
+import com.esnaflokantalari.app.ui.sendToSupport
 import com.esnaflokantalari.app.ui.theme.EsnafLokantalariTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -45,7 +59,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         if (previousCrash != null) {
-            enableEdgeToEdge()
+            drawBehindSystemBars()
             setContent {
                 EsnafLokantalariTheme {
                     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -98,7 +112,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        enableEdgeToEdge()
+        drawBehindSystemBars()
         setContent {
             EsnafLokantalariTheme {
                 Surface(
@@ -110,6 +124,18 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    /**
+     * Sayfalar sistem çubuklarının arkasına uzanır. Android 7'nin alt düğmeleri hep beyazdır;
+     * arkadan geçen yazılarla karışmasın diye orada zemin dolu kalır.
+     */
+    private fun drawBehindSystemBars() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            enableEdgeToEdge()
+        } else {
+            enableEdgeToEdge(navigationBarStyle = SystemBarStyle.dark(Color.BLACK))
+        }
+    }
 }
 
 private fun AnimatorSet.doOnEnd(action: () -> Unit) {
@@ -118,28 +144,35 @@ private fun AnimatorSet.doOnEnd(action: () -> Unit) {
     })
 }
 
-/**
- * Önceki oturumda yakalanan çökmeyi gösterir — geliştiriciye iletmek için
- * ekran görüntüsü alınabilir. "Devam et" normal uygulamaya geçer.
- */
-@androidx.compose.runtime.Composable
+/** Önceki oturum beklenmedik biçimde kapandıysa bir kez gösterilir; ayrıntıyı kullanıcı isterse iletir. */
+@Composable
 private fun CrashReportScreen(report: String, onContinue: () -> Unit) {
+    val context = LocalContext.current
     Column(
-        modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .safeDrawingPadding()
+            .verticalScroll(rememberScrollState())
+            .readableWidth(420.dp)
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {
-        Text("Uygulama son açılışta kapandı", style = MaterialTheme.typography.titleLarge)
         Text(
-            "Bu ekranın görüntüsünü geliştiriciye gönderirsen sorunu bulmak kolaylaşır.",
-            style = MaterialTheme.typography.bodyMedium,
+            "Uygulama beklenmedik biçimde kapandı",
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.semantics { heading() },
         )
         Text(
-            report,
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            "Bunun için özür dileriz. Favorilerin ve önerilerin duruyor. Hata kaydını iletirsen sorunu bulmamız " +
+                "kolaylaşır; neyin gittiğini göndermeden önce görürsün.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Button(onClick = onContinue) {
-            Text("Devam Et")
-        }
+        PrimaryButton("Uygulamayı aç", onContinue, Modifier.fillMaxWidth().padding(top = 8.dp))
+        SecondaryButton(
+            "Hata kaydını ilet",
+            { context.sendToSupport("Gurme hata kaydı", report) },
+            Modifier.fillMaxWidth(),
+            Icons.Rounded.Share,
+        )
     }
 }

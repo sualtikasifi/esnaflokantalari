@@ -17,17 +17,33 @@ Sonuçları:
 
 ## Özellikler
 
-- **Ana sayfa**: arama, yemek türleri ("Canın ne çekiyor?"), yakındaki
-  lokantalar, 81 il
-- **Yakınımda**: en yakındaki 100 lokanta. Konum izni vermek istemeyen, il ve
-  ilçesini elle seçer
+- **Yakınımda** (ilk ekran): arama, dokuz yemek türü ve en yakındaki 100
+  lokanta. Konum izni vermek istemeyen, il ve ilçesini elle seçer
+- **Yemek türü sayfası**: yalnızca o türün en yakındakileri ("Çorba" gibi)
+- **Şehirler**: 81 il, plakasıyla. Şehir sayfasında ilçe ve yemek türü seçilir
 - **Arama**: lokanta adı, yemek, ilçe ya da il ("gebze kebap" gibi)
-- **Şehir sayfası**: ilçe ve yemek türü seçimi
-- **Lokanta sayfası**: yol tarifi, arama, paylaşma; yorum ve fotoğraflar için
-  Google Haritalar'a bağlantı
+- **Lokanta sayfası**: yol tarifi, arama, paylaşma, hemen yakınındaki öteki
+  lokantalar; yorum ve fotoğraflar için Google Haritalar'a bağlantı
 - **Favoriler**: telefonda saklanır
 - **Lokanta öner**: kullanıcının bildiği yeri iletmesi için
-- Karanlık tema ve büyük yazı desteği
+- Karanlık tema, büyük yazı, yan çevrilmiş telefon ve tablet desteği
+
+## Tasarım
+
+Görünüm, esnafın emaye tabelasından gelir: her yemek türünün bir tabela rengi
+vardır, yer adları mavi levhada, iller plakasıyla durur.
+
+| Ne | Nerede (`app/src/main/`) |
+|---|---|
+| Renkler | `java/.../ui/theme/Theme.kt`; tabela renkleri de burada (`SignColor`) |
+| Tabela, plaka, düğmeler | `java/.../ui/components/` |
+| Yazılar | `java/.../ui/theme/Type.kt`, yazı tipi dosyaları `res/font/` |
+| Yemek simgeleri | `res/drawable/ic_food_*.xml` |
+| Uygulama işareti | `res/drawable/ic_brand_mark.xml` |
+
+Simgeler ve işaret bu uygulama için çizildi. Yazı tipi
+[Barlow](https://github.com/jpt/barlow)'dur; lisansı (SIL Open Font License 1.1)
+ticari kullanıma izin verir, metni "Hakkında" ekranında gösterilir.
 
 ## Veri nereden geliyor?
 
@@ -58,6 +74,9 @@ Kuralların tamamı `tools/build_dataset.py` içindedir. Özeti:
 - Oteller, barlar, büyük fast food zincirleri, tatlıcılar alınmaz
 - Aynı yer iki kez yazılmaz
 - Cep telefonu numarası yazılmaz (KVKK), yalnızca sabit hat
+- Türkçe harfsiz ya da yanlış yazılmış adlar düzeltilir ("Cicek" → "Çiçek",
+  "Restourant" → "Restaurant"). Kelimeler `tools/data/yazimlar.txt`
+  dosyasındadır; yanlış yazılmış bir kelime görürsen doğrusunu oraya ekle
 
 ### Bilmen gereken sınırlar
 
@@ -95,7 +114,8 @@ aç, satır ekle, CSV (UTF-8) olarak kaydet ve `build_dataset.py` betiğini yeni
 - **çıkar**: o ilçede bu adı taşıyan yeri listeden siler. Listeden çıkarılmak
   isteyen işletme için de bunu kullan.
 - `turler`: `manti`, `corba`, `balik`, `kofte`, `pide`, `doner`, `kebap`,
-  `kahvalti`, `lokanta`; birden çoksa `|` ile ayır. İlki kartın çizimini belirler.
+  `kahvalti`, `lokanta`; birden çoksa `|` ile ayır. İlki tabelanın
+  rengini ve simgesini belirler.
 - `telefon`: yalnızca sabit hat ya da 444'lü numara.
 - Bilgileri işletmenin kendisinden ya da yerinde öğren, Google Haritalar'dan
   kopyalama. Koordinatı lokantadayken telefonunun pusula ya da GPS uygulamasından
@@ -103,8 +123,9 @@ aç, satır ekle, CSV (UTF-8) olarak kaydet ve `build_dataset.py` betiğini yeni
 
 ## Kullanıcı önerileri ve destek adresi
 
-Şehir sayfasındaki **+** ile kullanıcı lokanta önerebilir. Öneri onun telefonunda
-saklanır; gönder düğmesine basınca sana ulaşması için bir destek adresi gerekir:
+Şehir sayfasının sonundaki **Lokanta öner** düğmesiyle kullanıcı lokanta
+önerebilir. Öneri onun telefonunda saklanır; gönder düğmesine basınca sana
+ulaşması için bir destek adresi gerekir:
 
 `app/src/main/res/values/strings.xml` → `support_email`
 
@@ -129,10 +150,7 @@ python3 -m unittest discover -s tools
 
 # Kurulabilir dosya üret
 ./gradlew assembleDebug      # test sürümü
-./gradlew assembleRelease    # yayın sürümü (~5 MB); imza dosyası yoksa imzasız çıkar, telefona kurulmaz
-
-# Uygulama simgelerini yeniden üret (gerekirse)
-python3 tools/make_icons.py
+./gradlew assembleRelease    # yayın sürümü (~3 MB); imza dosyası yoksa imzasız çıkar, telefona kurulmaz
 ```
 
 Android Studio ile açmak için: klasörü "Open" ile aç, ▶️ butonuna bas.
@@ -185,6 +203,8 @@ yüklenecek dosya budur (APK değil).
 | `feature-graphic.png` | Öne çıkan görsel (zorunlu) |
 | `magaza-metinleri.md` | Başlık, açıklamalar, form cevapları |
 | `gizlilik-politikasi.md` | Gizlilik politikası metni |
+| `kaynak/` | Logo, simge ve öne çıkan görselin düzenlenebilir hâlleri (SVG) |
+| `eski-cizimler/` | Eski logo ve yemek çizimleri; uygulama artık kullanmıyor, silinebilir |
 
 Senin yapman gerekenler:
 

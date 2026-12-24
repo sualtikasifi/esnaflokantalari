@@ -118,9 +118,6 @@ dependencies {
     implementation("com.google.android.gms:play-services-location:21.3.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
 
-    // Yemek türü çizimlerini (assets/illustrations) kaydırmayı yavaşlatmadan göstermek için
-    implementation("io.coil-kt:coil-compose:2.6.0")
-
     testImplementation("junit:junit:4.13.2")
     // Favori kaydı testleri için: android.jar içindeki org.json birim testinde çalışmaz
     testImplementation("org.json:json:20240303")

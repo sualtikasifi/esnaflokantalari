@@ -41,6 +41,8 @@ class FormattingTest {
         assertEquals("yaklaşık 1 km", Distance(120.0).format())
         assertEquals("yaklaşık 2 km", Distance(2350.0).format())
         assertEquals("120 m", Distance(120.0, fromDistrict = "Gebze").format())
+        assertEquals("~2 km", Distance(2350.0).formatShort())
+        assertEquals("2,4 km", Distance(2350.0, fromDistrict = "Gebze").formatShort())
     }
 
     @Test

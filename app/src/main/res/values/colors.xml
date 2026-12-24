@@ -1,10 +1,7 @@
 <resources>
-    <!-- Logonun krem zemini — uygulama simgesi arka planı -->
-    <color name="ic_launcher_background">#FAF7F0</color>
+    <!-- Uygulama simgesinin ve açılış ekranının zemini; tabelalardaki kırmızının aynısı (SignColor.Red) -->
+    <color name="brand_red">#C0272D</color>
 
-    <!-- Açılış ekranı ve uygulama zemini -->
-    <color name="splash_background">#FAF7F0</color>
-    <color name="app_background">#FBF3EA</color>
-
-    <color name="brand_gold">#B08D46</color>
+    <!-- Sayfa zemini; Compose temasındaki background ile aynı olmalı -->
+    <color name="app_background">#EEF2F3</color>
 </resources>
