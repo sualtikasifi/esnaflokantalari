@@ -56,11 +56,28 @@ class CleaningTest(unittest.TestCase):
         self.assertEqual("Dürümcü Kemal Usta Çamköy Şube", clean_name("DÜRÜMcÜ Kemal Usta ÇAmkÖY ŞUbe"))
         self.assertEqual("Seçer Ocakbaşı", clean_name("Seçer OcakbaŞI"))
         self.assertEqual("KasapDöner", clean_name("KasapDöner"))
+        self.assertEqual("Karınca Kebap ve Et Lokantası AVM", clean_name("Karınca KEBAP ve ET Lokantası AVM"))
         self.assertEqual("Çorbacı İskender", clean_name("Çorbaci Iskender ®"))
         self.assertEqual("Şam Lokantası", clean_name("مطعم Şam Lokantasi"))
         self.assertEqual("Dürümcü Mustafa Kebap ve Ciğer Salonu", clean_name("Dürümcü mustafa kebap ve ciğer salonu"))
         self.assertEqual("İsmet Usta'nın Yeri", clean_name("İsmet Usta`nın yeri"))
         self.assertEqual("Hanımeli 56'lar Ev Yemekleri", clean_name("hanımeli 56'lar ev yemekleri"))
+
+    def test_names_typed_without_turkish_letters(self):
+        self.assertEqual("Çobanoğlu Çiçek Pide Salonu", clean_name("Cobanoglu Cicek Pide Salonu"))
+        self.assertEqual("İbrahim'in Yeri", clean_name("Ibrahim'in Yeri"))
+        self.assertEqual("Dayı'nın Yeri", clean_name("Dayi'nin Yeri"))
+        self.assertEqual("Hasan'ın Yeri", clean_name("Hasan'In Yeri"))
+        self.assertEqual("Kemal'in Yeri", clean_name("Kemal'in Yeri"))
+        self.assertEqual("Oltu Cağ Kebap", clean_name("Oltu Çağ Kebap"))
+        self.assertEqual("Sahil Restaurant", clean_name("Sahil Restourant"))
+        self.assertEqual("Osmanoğulları Kebap", clean_name("OSMANOGULLARI KEBAP"))
+        self.assertEqual("Bizimkiler Ev Yemekleri", clean_name("BIZIMKILER EV YEMEKLERI"))
+        self.assertEqual("Işık Lokantası", clean_name("IŞIK LOKANTASI"))
+        self.assertEqual("Elif Pide ve Kebap", clean_name("Elif Pide Ve Kebap"))
+        # İkisi de doğru olabilen kelimeye ve bilerek şapkalı yazılana dokunulmaz.
+        self.assertEqual("Koy Balık", clean_name("Koy Balik"))
+        self.assertEqual("Hünkâr Sofrası", clean_name("Hünkâr Sofrasi"))
 
     def test_addresses(self):
         self.assertEqual("Orhan Ekinci Bulvarı, Atakent Apartmanı Altı",

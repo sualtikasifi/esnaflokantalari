@@ -17,7 +17,8 @@ app/src/main/assets/lokantalar.tsv dosyasını yazar. Sonra testleri çalıştı
 uygulamayı yeniden derle.
 
 Elle eklenen, düzeltilen ve çıkarılan yerler tools/data/duzeltmeler.csv
-dosyasındadır; her üretimde yeniden uygulanır (bkz. README).
+dosyasındadır; her üretimde yeniden uygulanır (bkz. README). Türkçe harfsiz
+yazılmış kelimelerin doğruları tools/data/yazimlar.txt dosyasındadır.
 
 Listeye giriş kuralları (hepsi aşağıda, tek yerde):
   1. Mekanın adı ne sattığını söylemeli: kebap, çorba, pide, lokanta, ev yemekleri...
@@ -46,6 +47,7 @@ CACHE = DATA / "cache"
 CITIES_CSV = DATA / "cities.csv"
 DISTRICTS_CSV = DATA / "ilceler.csv"
 CORRECTIONS_CSV = DATA / "duzeltmeler.csv"
+SPELLINGS_TXT = DATA / "yazimlar.txt"
 OUTPUT = ROOT / "app" / "src" / "main" / "assets" / "lokantalar.tsv"
 
 BUCKET = "https://overturemaps-us-west-2.s3.amazonaws.com"
@@ -159,22 +161,20 @@ def classify(name: str) -> list:
 # Ad, adres ve telefon temizliği
 # --------------------------------------------------------------------------
 
-# Türkçe harfsiz yazılmış yaygın kelimelerin doğrusu. Özel adlara dokunulmaz.
-_SPELLING = {
-    fold(word): word
-    for word in (
-        "Çorba Çorbacı Çorbacısı Çorbaları İşkembe İşkembeci İşkembecisi Paça Paçacı Paçacısı Köfte Köfteci Köftecisi "
-        "Köftesi Döner Dönerci Dönercisi Dürüm Dürümcü Dürümcüsü İskender Ciğer Ciğerci Ciğercisi Kebabı Kebapçı "
-        "Kebapçısı Lokantası Sofrası Mutfağı Balık Balıkçı Balıkçısı Alabalık Kahvaltı Kahvaltısı Mantı Mantıcı "
-        "Mantıcısı Ocakbaşı Yöresel Aşevi Izgara Tandır Pide Pideci Pidecisi Pilavcı Pilavcısı Pişirici Pişiricisi "
-        "Fırın Fırını Börek Gözleme Güveç Etliekmek Meşhur Şube Şubesi Çarşı Dünyası Sarayı Durağı Bahçe Bahçesi "
-        "Kardeşler Köşem Çınar Çınaraltı Yıldız Şanlıurfa Ağa Paşa Hacı Restoranı"
-    ).split()
-}
-_LOOKALIKE = str.maketrans("șȘțȚǧǦýÝþÞðÐ`´‘", "şŞtTğĞıİşŞğĞ'''")
+def _read_spellings() -> dict:
+    """Yanlış yazımın sade harfli hali -> doğrusu. Listede "Çiçek" ya da "Restourant=Restaurant" diye durur."""
+    lines = SPELLINGS_TXT.read_text(encoding="utf-8").splitlines()
+    entries = [entry.partition("=") for line in lines if not line.startswith("#") for entry in line.split()]
+    return {fold(word): correct or word for word, _, correct in entries}
+
+
+_SPELLING = _read_spellings()
+_LOOKALIKE = str.maketrans("șȘțȚǧǦýÝþÞðÐ`´‘’", "şŞtTğĞıİşŞğĞ''''")
+_ACRONYMS = {"TOKİ", "TBMM", "ASKİ", "İETT", "İKEA", "İMES", "OPET", "TEDAŞ", "MEDAŞ", "İSTOÇ"}
+_SHORT_WORDS = set("ET EV EVİ EVI VE KÖY CAN CAĞ TAT EGE HAS BEY EFE SON VAN".split())
 _SMALL_WORDS = {"ve", "ile", "de", "da", "and", "by", "of", "the", "in"}
 # Kesme işaretinden sonrası ektir, ayrı kelime sayılmaz: Ali'nin, 56'lar
-_WORD = re.compile(r"(?<!['’])(?<![^\W\d_])[^\W\d_]+(?:['’][^\W\d_]+)?")
+_WORD = re.compile(r"(?<!')(?<![^\W\d_])[^\W\d_]+(?:'[^\W\d_]+)?")
 _PHONE_IN_TEXT = re.compile(r"(?:\+?90|\b0)?[\s(/.-]*[2-58]\d{2}[\s)/.-]*\d{3}[\s./-]*\d{2}[\s./-]*\d{2}(?!\d)")
 
 
@@ -184,17 +184,55 @@ def _tidy(value: str) -> str:
     value = unicodedata.normalize("NFKC", value).replace("i̇", "i")
     value = "".join(
         ch for ch in value
-        if ch in " ’–" or ch.isascii() or (ch.isalpha() and unicodedata.name(ch, "").startswith("LATIN"))
+        if ch in " –" or ch.isascii() or (ch.isalpha() and unicodedata.name(ch, "").startswith("LATIN"))
     )
     value = _PHONE_IN_TEXT.sub(" ", value)
     value = re.sub(r"\(\s*\)", " ", value)
     value = re.sub(r"\s+", " ", value).replace("( ", "(").replace(" )", ")")
-    return value.strip(" -–_.,:;/'’&+")
+    return value.strip(" -–_.,:;/'&+")
 
 
-def _capitalize(word: str) -> str:
+def _respell(word: str) -> str:
+    """Yanlış yazılmış kelimenin doğrusu: "Cicek" -> "Çiçek", "Cobanoglu" -> "Çobanoğlu". Bilinmiyorsa kelimenin kendisi."""
+    if re.search("[âîûÂÎÛ]", word):
+        return word  # "Hünkâr": bilerek öyle yazılmış
+    if "'" in word:
+        name, suffix = word.split("'", 1)
+        name = _respell(name)
+        return f"{name}'{_ownership(name, suffix)}"
+    if word in ("Ve", "İle"):
+        return lower_tr(word)  # "Pide Ve Kebap" -> "Pide ve Kebap"
+    if fold(word) in _SPELLING:
+        return _SPELLING[fold(word)]
+    surname = re.fullmatch(r"(..+)o[gğ](lu|ullar[ıi])", word)
+    if not surname:
+        return word
+    stem, ending = surname.groups()
+    return _SPELLING.get(fold(stem), stem) + ("oğlu" if ending == "lu" else "oğulları")
+
+
+def _ownership(name: str, suffix: str) -> str:
+    """Kesme işaretinden sonraki iyelik eki, ünlü uyumuyla: "Dayı'nin" -> "Dayı'nın", "Hasan'In" -> "Hasan'ın"."""
+    match = re.fullmatch("(n?)([ıiuü])n", lower_tr(suffix))
+    vowels = re.findall("[aıoueiöü]", lower_tr(name))
+    if not match or not vowels:
+        return suffix
+    if name[-1] == "l" and match[2] in "iü":
+        return lower_tr(suffix)  # "Kemal'in": ince l ile biten adlar uyuma girmez
+    return match[1] + dict(zip("aıoueiöü", "ııuuiiüü"))[vowels[-1]] + "n"
+
+
+def _capitalize(word: str, dotless: bool) -> str:
+    """[dotless]: ad hiç "İ" kullanmadan yazılmış; ince ünlülü kelimedeki "I" aslında "İ"dir (YEMEKLERI)."""
     small = lower_tr(word)
+    if dotless and "I" in word and re.search("[eöü]", small) and not re.search("[aou]", small):
+        small = small.replace("ı", "i")
     return small if small in _SMALL_WORDS else upper_tr(small[0]) + small[1:]
+
+
+def _shouted(word: str) -> bool:
+    """Öteki kelimeler küçük harfliyken büyük yazılmış: "Karınca KEBAP", "Bursa ET Lokantası". "AVM" değil."""
+    return word in _SHORT_WORDS or (len(word) >= 4 and word.isupper() and word not in _ACRONYMS)
 
 
 def _broken_case(word: str) -> bool:
@@ -213,17 +251,16 @@ def clean_name(raw: str) -> str:
         return ""
     upper = sum(ch.isupper() for ch in letters) / len(letters)
     recase = (upper > 0.7 and len(letters) > 3) or upper == 0  # TAMAMI BÜYÜK ya da tamamı küçük
+    dotless = "İ" not in name
 
     def fix(match):
         word = match.group(0)
-        if fold(word) in _SPELLING:
-            return _SPELLING[fold(word)]
-        if len(word) > 1 and (recase or word.islower() or _broken_case(word)):
-            return _capitalize(word)
-        return word
+        if len(word) > 1 and (recase or word.islower() or _shouted(word) or _broken_case(word)):
+            word = _capitalize(word, dotless)
+        return _respell(word)
 
     name = _WORD.sub(fix, name)
-    name = re.sub(r"\b[Cc]ag\b", "Cağ", name)  # "çağ" ayrı bir kelime, o yüzden listede değil
+    name = re.sub(r"\b(?:[Cc]ag\b|Çağ(?= Keba| Döner))", "Cağ", name)  # "çağ" ayrı bir kelime, o yüzden listede değil
     return upper_tr(name[0]) + name[1:]
 
 
@@ -249,11 +286,13 @@ def clean_address(raw: str, district: str, city: str) -> str:
     letters = [ch for ch in address if ch.isalpha()]
     shouting = sum(ch.isupper() for ch in letters) > 0.6 * len(letters) and len(letters) > 8
 
+    dotless = "İ" not in address
+
     def fix(match):
         word = match.group(0)
-        if len(word) > 1 and (shouting or _broken_case(word) or word.islower()):
-            return _capitalize(word)
-        return word
+        if len(word) > 1 and (shouting or word.islower() or _shouted(word) or _broken_case(word)):
+            word = _capitalize(word, dotless)
+        return _respell(word)
 
     address = _WORD.sub(fix, address)
     return address if len(address) <= 110 else address[:110].rsplit(" ", 1)[0].rstrip(" ,-(")

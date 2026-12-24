@@ -16,7 +16,7 @@ plaka,il,slug,merkez,nufus,tanitim
 15,Burdur,burdur,Merkez,273716,Şiş köftesi ve testi kebabıyla
 16,Bursa,bursa,Osmangazi,3147818,İskender ve İnegöl köftesiyle
 17,Çanakkale,canakkale,Merkez,557276,Peynir helvası ve deniz mahsulleriyle
-18,Çankırı,cankiri,Merkez,196515,Tuzlu sofralar ve ev yemekleri
+18,Çankırı,cankiri,Merkez,196515,Tuz diyarının ev yemekleri
 19,Çorum,corum,Merkez,526282,Leblebisi ve mantısıyla
 20,Denizli,denizli,Pamukkale,1051056,Kebabı ve tandırıyla
 21,Diyarbakır,diyarbakir,Yenişehir,1791373,Kaburga dolması ve ciğerciyle
@@ -33,7 +33,7 @@ plaka,il,slug,merkez,nufus,tanitim
 32,Isparta,isparta,Merkez,445678,Gül diyarının ev yemekleri
 33,Mersin,mersin,Akdeniz,1891145,Tantunisi ve cezeryesiyle
 34,İstanbul,istanbul,Fatih,15840900,Her mahallesinde başka bir lezzet
-35,İzmir,izmir,Konak,4425789,Boyoz ve ege otlarıyla
+35,İzmir,izmir,Konak,4425789,Boyozu ve Ege otlarıyla
 36,Kars,kars,Merkez,281077,Kaz eti ve gravyer peyniriyle
 37,Kastamonu,kastamonu,Merkez,375592,Etli ekmeği ve pastırmasıyla
 38,Kayseri,kayseri,Kocasinan,1434357,Mantısı ve pastırmasıyla
@@ -43,7 +43,7 @@ plaka,il,slug,merkez,nufus,tanitim
 42,Konya,konya,Selçuklu,2277017,Etli ekmek ve fırın kebabıyla
 43,Kütahya,kutahya,Merkez,578640,Gömlek çorbası ve ev yemekleri
 44,Malatya,malatya,Battalgazi,808692,Kayısısı ve kağıt kebabıyla
-45,Manisa,manisa,Şehzadeler,1456626,Mesir tatlısı ve kebabıyla
+45,Manisa,manisa,Şehzadeler,1456626,Mesir macunu ve kebabıyla
 46,Kahramanmaraş,kahramanmaras,Dulkadiroğlu,1171298,Dondurması ve tarhana çorbasıyla
 47,Mardin,mardin,Artuklu,862757,İkbebet ve taş sofralarıyla
 48,Muğla,mugla,Menteşe,1021141,Zeytinyağlıları ve deniz mahsulleriyle
@@ -77,6 +77,6 @@ plaka,il,slug,merkez,nufus,tanitim
 76,Iğdır,igdir,Merkez,203159,Sınır lezzetleri ve ev yemekleri
 77,Yalova,yalova,Merkez,291001,Marmara sofraları ve balıkçıları
 78,Karabük,karabuk,Merkez,249287,Safranbolu tatlıları ve ev yemekleri
-79,Kilis,kilis,Merkez,145826,Katmeri ve Antep etkili mutfağı
+79,Kilis,kilis,Merkez,145826,Kilis tavası ve katmeriyle
 80,Osmaniye,osmaniye,Merkez,553012,Kebabı ve yöresel sofraları
 81,Düzce,duzce,Merkez,400976,Mantısı ve Karadeniz tatlarıyla
