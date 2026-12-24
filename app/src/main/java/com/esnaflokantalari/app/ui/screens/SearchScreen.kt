@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,6 +39,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
@@ -71,15 +74,16 @@ fun SearchScreen(
     // Arama dizini ilk aramada kurulur; kullanıcı daha yazmadan hazır olsun.
     LaunchedEffect(cities) { search("") }
 
-    // Aranırken önceki sonuçlar ekranda kalır; null yalnızca ilk aramada görülür.
+    // Aranırken önceki sonuçlar ekranda kalır. null: ekran yeni açıldı ya da bir lokantadan
+    // geri dönüldü; o zaman yazmanın bitmesi beklenmez.
     val results by produceState<SearchResults?>(null, query, sortedCities) {
-        if (query.isNotBlank()) delay(TYPING_PAUSE_MS)
+        if (value != null && query.isNotBlank()) delay(TYPING_PAUSE_MS)
         value = if (query.isBlank()) SearchResults(cities = sortedCities) else search(query)
     }
 
     Scaffold(topBar = { AppTopBar("Ara", onBack) }) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            SearchField(query, onChange = { query = it }, hint = "Lokanta, ilçe ya da şehir")
+            SearchField(query, onChange = { query = it }, hint = "Lokanta, ilçe ya da şehir", focusOnOpen = true)
 
             val found = results ?: return@Column
             if (found.isEmpty) {
@@ -92,7 +96,9 @@ fun SearchScreen(
                 return@Column
             }
 
-            LazyColumn(contentPadding = PaddingValues(bottom = 16.dp)) {
+            // Aranan söz değişince sonuçlar baştan görünür; bir lokantadan dönünce kalınan yer korunur.
+            val listState = rememberSaveable(query, saver = LazyListState.Saver) { LazyListState() }
+            LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
                 items(found.cities, key = { "il-${it.plate}" }) { city ->
                     ResultRow(
                         icon = Icons.Filled.LocationCity,
@@ -123,7 +129,17 @@ fun SearchScreen(
 }
 
 @Composable
-fun SearchField(query: String, onChange: (String) -> Unit, hint: String) {
+fun SearchField(query: String, onChange: (String) -> Unit, hint: String, focusOnOpen: Boolean = false) {
+    val focusRequester = remember { FocusRequester() }
+    // Yalnızca ekran ilk açılırken: bir sonuçtan geri dönünce klavye listenin üstünü kapatmasın.
+    var shouldFocus by rememberSaveable { mutableStateOf(focusOnOpen) }
+    LaunchedEffect(Unit) {
+        if (shouldFocus) {
+            shouldFocus = false
+            focusRequester.requestFocus()
+        }
+    }
+
     OutlinedTextField(
         value = query,
         onValueChange = onChange,
@@ -138,7 +154,10 @@ fun SearchField(query: String, onChange: (String) -> Unit, hint: String) {
         },
         singleLine = true,
         shape = RoundedCornerShape(14.dp),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .focusRequester(focusRequester),
     )
 }
 

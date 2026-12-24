@@ -2,7 +2,9 @@
 
 import unittest
 
-from build_dataset import Districts, classify, clean_address, clean_name, correct, landline, read_corrections, same_place
+from build_dataset import (
+    Districts, classify, clean_address, clean_name, correct, landline, read_corrections, rings_elsewhere, same_place,
+)
 
 
 class PhoneTest(unittest.TestCase):
@@ -16,6 +18,14 @@ class PhoneTest(unittest.TestCase):
         self.assertEqual("8501234567", landline("+908501234567"))
         self.assertEqual("4441234", landline("+904441234"))
         self.assertEqual("", landline("+901901234567"))  # olmayan alan kodu
+
+    def test_landline_of_another_province_is_noticed(self):
+        self.assertTrue(rings_elsewhere("4142152798", 41))  # Şanlıurfa hattı, Kocaeli'de görünüyor
+        self.assertFalse(rings_elsewhere("4142152798", 63))
+        self.assertFalse(rings_elsewhere("2161234567", 34))
+        self.assertFalse(rings_elsewhere("3801234567", 81))
+        for not_local in ("", "4441234", "8501234567"):
+            self.assertFalse(rings_elsewhere(not_local, 41), not_local)
 
     def test_numbers_written_inside_text_are_removed(self):
         self.assertEqual("Ali Usta Kebap", clean_name("Ali Usta Kebap 0532 123 45 67"))

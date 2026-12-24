@@ -259,11 +259,19 @@ def clean_address(raw: str, district: str, city: str) -> str:
     return address if len(address) <= 110 else address[:110].rsplit(" ", 1)[0].rstrip(" ,-(")
 
 
-AREA_CODES = set(
-    "212 216 222 224 226 228 232 236 242 246 248 252 256 258 262 264 266 272 274 276 282 284 286 288 312 318 322 324 "
-    "326 328 332 338 342 344 346 348 352 354 356 358 362 364 366 368 370 372 374 376 378 380 382 384 386 388 412 414 "
-    "416 422 424 426 428 432 434 436 438 442 446 452 454 456 458 462 464 466 472 474 476 478 482 484 486 488 850".split()
-)
+# Sabit hat alan kodu → plaka. Kodlar plaka sırasıyla yazıldı (1 Adana 322, 2 Adıyaman 416...).
+AREA_CODES = {
+    code: plate
+    for plate, codes in enumerate(
+        "322 416 272 472 358 312 242 466 256 266 228 426 434 374 248 224 286 376 364 258 412 284 424 446 442 222 342 "
+        "454 456 438 326 246 324 212/216 232 474 366 352 288 386 262 332 274 422 236 344 482 252 436 384 388 452 464 "
+        "264 362 484 368 346 282 356 462 428 414 276 432 354 372 382 458 338 318 488 486 378 478 476 226 370 348 328 "
+        "380".split(),
+        start=1,
+    )
+    for code in codes.split("/")
+}
+NATIONWIDE_CODE = "850"  # bir ile ait değildir
 
 
 def landline(raw: str) -> str:
@@ -275,7 +283,12 @@ def landline(raw: str) -> str:
         digits = digits[1:]
     if len(digits) == 7 and digits.startswith("444"):
         return digits
-    return digits if len(digits) == 10 and digits[:3] in AREA_CODES else ""
+    return digits if len(digits) == 10 and (digits[:3] in AREA_CODES or digits[:3] == NATIONWIDE_CODE) else ""
+
+
+def rings_elsewhere(phone: str, plate: int) -> bool:
+    """Sabit hat başka bir ilin mi? O zaman ya konum ya telefon yanlıştır; ikisi de kullanıcıyı yanıltır."""
+    return len(phone) == 10 and AREA_CODES.get(phone[:3], plate) != plate
 
 
 # --------------------------------------------------------------------------
@@ -650,6 +663,9 @@ def build(parquet: Path):
             continue
         address = clean_address(raw_address, district, cities[plate])
         phone = landline(raw_phone)
+        if rings_elsewhere(phone, plate):
+            stats["telefonu başka ilde"] += 1
+            continue
         contact = bool(raw_phone) or web
         reliable = good_enough(confidence, bool(phone), contact, bool(address))
         if not reliable and not acceptable_when_sparse(confidence, contact, bool(address)):
@@ -686,7 +702,7 @@ def write(release: str, city_rows: list, districts: list, places: list) -> None:
     Satır biçimi (sekmeyle ayrılır; koordinatlar 100.000 ile çarpılmış tam sayı):
         #gurme  <biçim>  <veri sürümü>  <kaynaklar>
         %<plaka>  <il>  <nüfus>  <tanıtım>
-        @<ilçe>  <enlem>  <boylam>                       (üstteki ile ait)
+        @<ilçe>  <enlem>  <boylam>                       (üstteki ile ait; ilki il merkezi)
         <kimlik>  <ad>  <türler>  <adres>  <sabit hat>  <enlem>  <boylam>   (üstteki ilçeye ait)
     """
     if len({place["id"] for place in places}) != len(places):
@@ -705,7 +721,9 @@ def write(release: str, city_rows: list, districts: list, places: list) -> None:
         plate = int(city["plaka"])
         table.append([f"%{plate}", city["il"], city["nufus"], city["tanitim"].strip()])
         own = [(row[1], center) for row, center in districts if row[0] == plate]
-        for name, center in sorted(own, key=lambda item: (item[0] != "Merkez", fold(item[0]))):
+        if city["merkez"] not in {name for name, _ in own}:
+            raise SystemExit(f"HATA: {CITIES_CSV.name}: {city['il']} merkezi ilçe listesinde yok: {city['merkez']}")
+        for name, center in sorted(own, key=lambda item: (item[0] != city["merkez"], fold(item[0]))):
             table.append([f"@{name}", scaled(center[0]), scaled(center[1])])
             for place in sorted(groups.pop((plate, name), []), key=lambda p: (fold(p["name"]), p["id"])):
                 table.append([

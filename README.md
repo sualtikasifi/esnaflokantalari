@@ -53,6 +53,8 @@ Kuralların tamamı `tools/build_dataset.py` içindedir. Özeti:
 
 - Adından ne sattığı anlaşılmalı: kebap, çorba, pide, lokanta, ev yemekleri...
 - Kaydın güven puanı yeterli olmalı, kapanmış görünmemeli
+- Adresi ya da sabit hattı başka bir yeri gösteren kayıt alınmaz, konumu yanlış
+  olabilir
 - Oteller, barlar, büyük fast food zincirleri, tatlıcılar alınmaz
 - Aynı yer iki kez yazılmaz
 - Cep telefonu numarası yazılmaz (KVKK), yalnızca sabit hat

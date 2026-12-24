@@ -27,13 +27,8 @@ class Dataset(
 
     fun restaurant(id: String): Restaurant? = byId[id]
 
-    /** [place]'e en yakından başlayarak en çok [limit] lokanta. */
-    fun nearest(place: Place, limit: Int, category: FoodCategory? = null): List<Restaurant> =
-        restaurants
-            .filter { category == null || category in it.categories }
-            .nearestTo(place.point)
-            .take(limit)
-            .map(place::measure)
+    /** Bütün listeyi sıralar; ana iş parçacığında çağrılmamalı. */
+    fun surroundings(place: Place): Surroundings = Surroundings(place, restaurants)
 
     /** Cihazın konumu; il ve ilçesi en yakın lokantadan anlaşılır. Çevrede lokanta yoksa null. */
     fun placeNear(point: GeoPoint): Place? {

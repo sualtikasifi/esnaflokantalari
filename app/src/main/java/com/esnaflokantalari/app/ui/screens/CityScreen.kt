@@ -28,7 +28,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -49,8 +48,6 @@ import com.esnaflokantalari.app.ui.components.Pill
 import com.esnaflokantalari.app.ui.components.RestaurantCard
 import com.esnaflokantalari.app.ui.formatCount
 import com.esnaflokantalari.app.ui.theme.Terracotta
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 @Composable
 fun CityScreen(
@@ -70,10 +67,7 @@ fun CityScreen(
     val district = districtName?.let(city::district)
     val category = categoryKey?.let(FoodCategory::fromKey)
 
-    // İstanbul'da 8 bin kayıt var; sıralama ekranı bekletmesin.
-    val restaurants by produceState<List<Restaurant>?>(null, city, district, category, place) {
-        value = withContext(Dispatchers.Default) { city.listing(district, category, place) }
-    }
+    val restaurants = remember(city, district, category, place) { city.listing(district, category, place) }
 
     Scaffold(
         topBar = {
@@ -116,18 +110,16 @@ fun CityScreen(
                             Pill(it.label, onClick = { categoryKey = it.key }, selected = category == it)
                         }
                     }
-                    restaurants?.let { list ->
-                        Text(
-                            summary(list.size, city, district, place),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                        )
-                    }
+                    Text(
+                        summary(restaurants.size, city, district, place),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
                 }
             }
 
-            items(restaurants.orEmpty(), key = { it.id }) { restaurant ->
+            items(restaurants, key = { it.id }) { restaurant ->
                 RestaurantCard(
                     restaurant = restaurant,
                     isFavorite = restaurant.id in favoriteIds,

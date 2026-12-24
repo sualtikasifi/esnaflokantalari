@@ -85,7 +85,6 @@ private const val CITY_CARD_WIDTH_DP = 170
 fun HomeScreen(
     dataset: Dataset?,
     placeState: PlaceState,
-    nearest: List<Restaurant>?,
     placeActions: PlaceActions,
     onCityClick: (String) -> Unit,
     onSearchClick: () -> Unit,
@@ -155,11 +154,13 @@ fun HomeScreen(
                     )
                 }
                 item {
+                    val surroundings = placeState.surroundings
+                    val nearest = remember(surroundings) { surroundings.nearest(PREVIEW_COUNT) }
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 20.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        items(nearest.orEmpty().take(PREVIEW_COUNT), key = { it.id }) { restaurant ->
+                        items(nearest, key = { it.id }) { restaurant ->
                             FeaturedCard(restaurant, onClick = { onRestaurantClick(restaurant.id) })
                         }
                     }

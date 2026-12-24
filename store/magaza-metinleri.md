@@ -28,6 +28,10 @@ Gurme
 
 > "LOKANTA ÖNER" maddesini yalnızca `strings.xml` içindeki `support_email`
 > doldurulduysa bırak; boşken öneriler sana ulaşmaz.
+>
+> İlk reklamı ya da öne çıkan lokantayı yayımlamadan önce "Reklam yok"
+> sözünü, "uzaklığa göre sıralar" cümlesini, gizlilik politikasını ve aşağıdaki
+> Veri Güvenliği cevaplarını yeniden gözden geçir.
 
 ```
 Acıktın ama nerede yiyeceğini bilmiyor musun? Gurme, Türkiye'nin 81 ilindeki

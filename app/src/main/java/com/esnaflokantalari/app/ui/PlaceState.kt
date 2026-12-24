@@ -1,5 +1,6 @@
 package com.esnaflokantalari.app.ui
 
+import com.esnaflokantalari.app.data.Surroundings
 import com.esnaflokantalari.app.model.Place
 
 /** "En yakın" listelerinin neye göre hazırlandığı. */
@@ -10,12 +11,14 @@ sealed interface PlaceState {
     data object Locating : PlaceState
 
     data class Known(
-        val place: Place,
+        val surroundings: Surroundings,
         /** Liste ekranda dururken konum yeniden okunuyor. */
         val refreshing: Boolean = false,
         /** Son yenileme başarısız olduysa nedeni; liste önceki yere göre kalır. */
         val problem: LocationProblem? = null,
-    ) : PlaceState
+    ) : PlaceState {
+        val place: Place get() = surroundings.place
+    }
 
     data class Failed(val problem: LocationProblem) : PlaceState
 }

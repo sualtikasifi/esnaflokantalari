@@ -18,8 +18,8 @@ class City(
 ) {
     val restaurants: List<Restaurant> = districts.flatMap { it.restaurants }
 
-    /** İlin yemek merkezi: en çok lokantası olan ilçenin merkezi (İstanbul'da Fatih, Muğla'da Bodrum). */
-    val center: GeoPoint = districts.maxBy { it.restaurants.size }.center
+    /** İl merkezinin çarşısı. Veri dosyasında her ilin ilk ilçesi, il merkezinin bulunduğu ilçedir. */
+    val center: GeoPoint = districts.first().center
 
     fun district(name: String): District? = districts.firstOrNull { it.name == name }
 }

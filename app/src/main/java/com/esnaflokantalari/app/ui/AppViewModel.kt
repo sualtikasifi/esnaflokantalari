@@ -14,11 +14,9 @@ import com.esnaflokantalari.app.data.SuggestionsStore
 import com.esnaflokantalari.app.data.TURKISH_ORDER
 import com.esnaflokantalari.app.location.LocationHelper
 import com.esnaflokantalari.app.location.LocationResult
-import com.esnaflokantalari.app.model.FoodCategory
 import com.esnaflokantalari.app.model.Place
 import com.esnaflokantalari.app.model.Restaurant
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,9 +25,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -74,7 +70,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val dataset = repository.dataset()
             val chosen = placeStore.get()?.let { (city, district) -> dataset.placeAt(city, district) }
-            if (chosen != null) _placeState.value = PlaceState.Known(chosen)
+            if (chosen != null) show(chosen, dataset)
             _dataset.value = dataset
             refreshPlaceIfStale()
         }
@@ -108,8 +104,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     val place = withContext(Dispatchers.Default) { dataset.placeNear(result.point) }
                     if (place != null) {
                         placeStore.clear()
+                        show(place, dataset)
                         locatedAt = SystemClock.elapsedRealtime()
-                        _placeState.value = PlaceState.Known(place)
                         return@launch
                     }
                     LocationProblem.NothingNearby
@@ -133,22 +129,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Elle seçilen ilçe; "Konumumu kullan" denene kadar geçerli kalır. */
     fun choosePlace(city: String, district: String) {
-        val place = _dataset.value?.placeAt(city, district) ?: return
+        val dataset = _dataset.value ?: return
+        val place = dataset.placeAt(city, district) ?: return
         locateJob?.cancel()
-        _placeState.value = PlaceState.Known(place)
+        locateJob = viewModelScope.launch { show(place, dataset) }
         viewModelScope.launch { placeStore.save(city, district) }
     }
 
-    // --- Lokantalar ---
+    /** Yer, çevresindeki lokantalarla birlikte ekrana gelir. */
+    private suspend fun show(place: Place, dataset: Dataset) {
+        _placeState.value = PlaceState.Known(withContext(Dispatchers.Default) { dataset.surroundings(place) })
+    }
 
-    /** Seçili yere en yakın lokantalar; yer değişince yenilenir. Yer henüz bilinmiyorsa null. */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    fun nearest(category: FoodCategory? = null): Flow<List<Restaurant>?> =
-        combine(_dataset, place) { dataset, place -> dataset to place }
-            .mapLatest { (dataset, place) ->
-                if (dataset == null || place == null) null else dataset.nearest(place, NEAREST_LIMIT, category)
-            }
-            .flowOn(Dispatchers.Default)
+    // --- Lokantalar ---
 
     fun findRestaurant(id: String): Restaurant? {
         val restaurant = _dataset.value?.restaurant(id) ?: favorites.value.firstOrNull { it.id == id }
@@ -194,7 +187,5 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private companion object {
         /** Bu süre içinde ekranlar arasında gezinmek yeni konum araması başlatmaz. */
         const val FRESH_FOR_MS = 2 * 60_000L
-
-        const val NEAREST_LIMIT = 100
     }
 }

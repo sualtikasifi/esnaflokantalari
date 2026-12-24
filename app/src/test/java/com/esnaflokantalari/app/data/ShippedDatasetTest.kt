@@ -67,7 +67,7 @@ class ShippedDatasetTest {
     @Test
     fun `en yakindakiler once gelir ve gercekten en yakindakilerdir`() {
         val gebze = dataset.placeAt("Kocaeli", "Gebze")!!
-        val nearest = dataset.nearest(gebze, limit = 50)
+        val nearest = dataset.surroundings(gebze).nearest(limit = 50)
         val distances = nearest.map { it.distance!!.meters }
         assertEquals(50, nearest.size)
         assertEquals(distances.sorted(), distances)
@@ -80,7 +80,7 @@ class ShippedDatasetTest {
 
     @Test
     fun `yemek turu secilince yalnizca o tur gelir`() {
-        val soups = dataset.nearest(dataset.placeAt("Ankara", "Çankaya")!!, limit = 30, FoodCategory.Corba)
+        val soups = dataset.surroundings(dataset.placeAt("Ankara", "Çankaya")!!).nearest(limit = 30, FoodCategory.Corba)
         assertEquals(30, soups.size)
         assertTrue(soups.all { FoodCategory.Corba in it.categories })
     }
@@ -106,7 +106,7 @@ class ShippedDatasetTest {
     fun `lokantasi olmayan ilce de secilebilir`() {
         val empty = dataset.cities.flatMap { city -> city.districts.map { city to it } }.first { it.second.restaurants.isEmpty() }
         val place = dataset.placeAt(empty.first.name, empty.second.name)!!
-        assertEquals(10, dataset.nearest(place, limit = 10).size)
+        assertEquals(10, dataset.surroundings(place).nearest(limit = 10).size)
     }
 
     @Test
@@ -122,6 +122,17 @@ class ShippedDatasetTest {
         val visitor = istanbul.listing(istanbul.district("Beşiktaş"), FoodCategory.Balik, dataset.placeAt("Ankara", "Çankaya"))
         assertTrue(visitor.isNotEmpty() && visitor.all { it.district == "Beşiktaş" && FoodCategory.Balik in it.categories })
         assertNull("Başka ildeki kullanıcıya yüzlerce km'lik uzaklık yazılmaz", visitor.first().distance)
+    }
+
+    @Test
+    fun `il sayfasi il merkezinden baslar`() {
+        // Bu illerde en çok lokanta il merkezinde değil; Edremit, Bodrum ve Lüleburgaz'da.
+        fun firstDistrict(city: String) =
+            dataset.city(city)!!.listing(district = null, category = null, place = null).first().district
+
+        assertEquals("Karesi", firstDistrict("Balıkesir"))
+        assertEquals("Menteşe", firstDistrict("Muğla"))
+        assertEquals("Merkez", firstDistrict("Kırklareli"))
     }
 
     @Test

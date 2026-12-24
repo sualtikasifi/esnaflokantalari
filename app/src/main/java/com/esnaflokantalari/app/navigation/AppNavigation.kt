@@ -159,11 +159,9 @@ fun AppNavigation(viewModel: AppViewModel = viewModel()) {
                 startDestination = Routes.HOME,
             ) {
                 composable(Routes.HOME) {
-                    val nearest by remember { viewModel.nearest() }.collectAsState(initial = null)
                     HomeScreen(
                         dataset = dataset,
                         placeState = placeState,
-                        nearest = nearest,
                         placeActions = placeActions,
                         onCityClick = { open(Routes.city(it)) },
                         onSearchClick = { open(Routes.SEARCH) },
@@ -176,11 +174,10 @@ fun AppNavigation(viewModel: AppViewModel = viewModel()) {
 
                 composable(Routes.NEARBY) {
                     LaunchedEffect(Unit) { viewModel.refreshPlaceIfStale() }
-                    val nearest by remember { viewModel.nearest() }.collectAsState(initial = null)
                     NearbyScreen(
                         title = "Yakınımda",
+                        category = null,
                         placeState = placeState,
-                        restaurants = nearest,
                         favoriteIds = favoriteIds,
                         placeActions = placeActions,
                         onToggleFavorite = viewModel::toggleFavorite,
@@ -191,11 +188,10 @@ fun AppNavigation(viewModel: AppViewModel = viewModel()) {
                 composable(Routes.CATEGORY) { entry ->
                     val category = FoodCategory.fromKey(entry.argument("key")) ?: return@composable
                     LaunchedEffect(Unit) { viewModel.refreshPlaceIfStale() }
-                    val nearest by remember(category) { viewModel.nearest(category) }.collectAsState(initial = null)
                     NearbyScreen(
                         title = category.label,
+                        category = category,
                         placeState = placeState,
-                        restaurants = nearest,
                         favoriteIds = favoriteIds,
                         placeActions = placeActions,
                         onToggleFavorite = viewModel::toggleFavorite,
