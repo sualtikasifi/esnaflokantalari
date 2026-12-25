@@ -1,120 +1,158 @@
 # Gurme (Android)
 
-Türkiye'nin 81 ilindeki esnaf lokantalarını gösteren, **tamamen ücretsiz ve
-internetsiz çalışan** Android uygulaması.
+Türkiye'nin 81 ilindeki esnaf lokantalarını **en yakından başlayarak** gösteren,
+**ücretsiz ve internetsiz çalışan** Android uygulaması.
 
 ## Nasıl çalışıyor?
 
-Uygulama hiçbir API'ye bağlanmaz, hiçbir sunucu kullanmaz, hiçbir ücret
-doğurmaz. Tüm lokanta bilgileri uygulamanın içine gömülüdür
-(`app/src/main/assets/restaurants.json`).
+Uygulama hiçbir sunucuya bağlanmaz; internet izni bile istemez. Yaklaşık 36 bin
+lokantanın adı, yemek türü, adresi, sabit telefonu ve konumu uygulamanın içine
+gömülüdür (`app/src/main/assets/lokantalar.tsv`).
 
 Sonuçları:
 
-- **Sıfır maliyet** — API anahtarı, kota, fatura yok
-- **İnternetsiz çalışır** — uçakta, yolda, çekmeyen yerde tam çalışır
-- **Anında açılır** — bekleme, dönen çark yok
-- **Gizlilik** — konum cihazdan çıkmaz, hiçbir veri toplanmaz
+- **Sıfır maliyet**: API anahtarı, kota, fatura yok
+- **İnternetsiz çalışır**: yolda, çekmeyen yerde liste, arama ve favoriler açılır
+- **Gizlilik**: konum hiçbir yere gönderilmez
 
 ## Özellikler
 
-- **Ana sayfa** — saate göre selamlama, öne çıkan lokantalar galerisi,
-  "Bugün ne yesem?" rastgele öneri, 81 il kartları
-- **Şehir sayfası** — o ildeki lokantalar, etiket filtreleri
-- **Yakınımda** — konuma göre en yakın lokantalar (izin isteğe bağlı)
-- **Favoriler** — cihazda kalıcı saklanır, uygulama silinmedikçe kaybolmaz
-- **Lokanta öner** — her şehirde kullanıcı öneri sayfası
-- **Detay** — puan, adres, etiketler, yol tarifi, arama, paylaşma
-- Karanlık tema desteği
+- **Yakınımda** (ilk ekran): arama, dokuz yemek türü ve en yakındaki 100
+  lokanta. Konum izni vermek istemeyen, il ve ilçesini elle seçer
+- **Yemek türü sayfası**: yalnızca o türün en yakındakileri ("Çorba" gibi)
+- **Şehirler**: 81 il, plakasıyla. Şehir sayfasında ilçe ve yemek türü seçilir
+- **Arama**: lokanta adı, yemek, ilçe ya da il ("gebze kebap" gibi)
+- **Lokanta sayfası**: yol tarifi, arama, paylaşma, hemen yakınındaki öteki
+  lokantalar; yorum ve fotoğraflar için Google Haritalar'a bağlantı
+- **Favoriler**: telefonda saklanır
+- **Ana ekran widget'ı**: en yakın 3 lokanta ve yol tarifi. Arka planda konum
+  okumaz; uygulama en son nereyi bulduysa onu, saatiyle gösterir
+- **Lokanta öner**: kullanıcının bildiği yeri iletmesi için
+- Karanlık tema, büyük yazı, yan çevrilmiş telefon ve tablet desteği
 
-## Kullanıcı önerileri
+## Tasarım
 
-Her şehir sayfasının sağ üstündeki **+** ikonuyla kullanıcı lokanta önerebilir.
-Öneriler:
+Görünüm, esnafın emaye tabelasından gelir: her yemek türünün bir tabela rengi
+vardır, yer adları mavi levhada, iller plakasıyla durur.
 
-1. Cihazda saklanır (sunucu maliyeti olmasın diye)
-2. Kullanıcı **Gönder** ikonuna basınca WhatsApp / e-posta / mesaj ile sana ulaşır
-3. Sen ayda bir gelen önerileri CSV'ye ekleyip yeni sürüm yayınlarsın
+| Ne | Nerede (`app/src/main/`) |
+|---|---|
+| Renkler | `java/.../ui/theme/Theme.kt`; tabela renkleri de burada (`SignColor`) |
+| Tabela, plaka, düğmeler | `java/.../ui/components/` |
+| Yazılar | `java/.../ui/theme/Type.kt`, yazı tipi dosyaları `res/font/` |
+| Yemek simgeleri | `res/drawable/ic_food_*.xml` |
+| Uygulama işareti | `res/drawable/ic_brand_mark.xml` |
 
-## Lokanta fotoğrafları
+Simgeler ve işaret bu uygulama için çizildi. Yazı tipi
+[Barlow](https://github.com/jpt/barlow)'dur; lisansı (SIL Open Font License 1.1)
+ticari kullanıma izin verir, metni "Hakkında" ekranında gösterilir.
 
-Fotoğrafların iki kaynağı var:
+## Veri nereden geliyor?
 
-| Kaynak | Nerede saklanır | Kim görür |
+Liste, ticari kullanıma izin veren **açık veriden** üretilir:
+
+| Kaynak | Lisans | Ne için |
 |---|---|---|
-| Uygulamadan eklenen | Sadece o telefonda | Yalnızca o kullanıcı |
-| `assets/photos/` içine gömülen | Uygulamanın içinde | **Herkes** |
+| [Overture Maps](https://overturemaps.org) (Meta, Microsoft, Uberall kayıtları) | CDLA-Permissive-2.0 | Lokantalar |
+| Foursquare (Overture içinden) | Apache License 2.0 | Lokantalar |
+| [GeoNames](https://www.geonames.org) | CC BY 4.0 | İlçe adları ve merkezleri (`tools/data/ilceler.csv`, yazımları düzeltildi) |
 
-### Kendi çektiğin fotoğrafları herkese göstermek
+Bu kaynaklar uygulamada **Hakkında** ekranında gösterilir; lisanslar bunu şart
+koşar, o bölümü kaldırma. Lisans metinleri `app/src/main/assets/licenses/`
+klasöründedir.
 
-1. **Telefonda:** Lokanta detayına gir, görselin sağ alt köşesindeki kamera
-   ikonuyla galeriden fotoğraf seç. (İstediğin kadar lokantaya ekle.)
-2. **Dışa aktar:** Ana sayfada sağ üstteki ⋮ menüsünden
-   **"Fotoğrafları dışa aktar"** → paylaşım menüsünden kendine gönder
-   (e-posta, Drive, WhatsApp fark etmez). Tek bir `.zip` dosyası gelir.
-3. **Bilgisayarda:** Zip'i aç, içindeki `.jpg` dosyalarını
-   `app/src/main/assets/photos/` klasörüne kopyala.
-   Dosya adları lokanta kimliğidir (`adana-kaya-kebap.jpg` gibi) — değiştirme.
-4. Uygulamayı yeniden derle. Artık o fotoğraflar herkeste görünür.
+⚠️ **Google Haritalar'dan veri alma.** Google'ın şartları ad, adres, puan ve
+yorumların kopyalanıp saklanmasını yasaklar. Uygulama Google Haritalar'a yalnızca
+bağlantı verir.
 
-Öncelik sırası: kullanıcının kendi eklediği fotoğraf → gömülü fotoğraf →
-üretilen renkli kapak.
+### Listeye kim girer?
 
-⚠️ Fotoğraflar APK boyutunu büyütür. Her fotoğraf ~200-400 KB; 50 fotoğraf
-uygulamayı ~15-20 MB büyütür. En çok gidilen mekanlarla başlamak mantıklı.
+Kuralların tamamı `tools/build_dataset.py` içindedir. Özeti:
 
-## Veriyi güncelleme (ayda bir yapacağın iş)
+- Adından ne sattığı anlaşılmalı: kebap, çorba, pide, lokanta, ev yemekleri...
+- Kaydın güven puanı yeterli olmalı, kapanmış görünmemeli
+- Adresi ya da sabit hattı başka bir yeri gösteren kayıt alınmaz, konumu yanlış
+  olabilir
+- Oteller, barlar, büyük fast food zincirleri, tatlıcılar alınmaz
+- Aynı yer iki kez yazılmaz
+- Cep telefonu numarası yazılmaz (KVKK), yalnızca sabit hat
+- Türkçe harfsiz ya da yanlış yazılmış adlar düzeltilir ("Cicek" → "Çiçek",
+  "Restourant" → "Restaurant"). Kelimeler `tools/data/yazimlar.txt`
+  dosyasındadır; yanlış yazılmış bir kelime görürsen doğrusunu oraya ekle
 
-Tek yapman gereken bir tabloyu düzenlemek:
+### Bilmen gereken sınırlar
 
-**1. `tools/data/restaurants.csv` dosyasını aç** (Excel, Numbers veya Google
-E-Tablolar ile açılır) ve satır ekle:
+- Açık veride **puan yoktur**. Uygulama "en iyi" değil, "en yakın" sıralaması yapar.
+- Kapanmış, taşınmış ya da adı değişmiş yerler çıkabilir.
+- Lokantaların yaklaşık %60'ının sabit telefonu vardır.
 
-| il | ad | kategori | etiketler | puan | yorum_sayisi | adres | telefon | fiyat | enlem | boylam |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Ankara | Kebapçı Ali | Kebap Restoranı | Kebap\|Yöresel | 4.7 | 2400 | Ulus, Ankara | 03121234567 | 2 | 39.94 | 32.85 |
+## Listeyi güncelleme
 
-- `etiketler`: `|` işaretiyle ayrılır (`Kebap\|Çorba`)
-- `fiyat`: 1–4 arası (₺ ile ₺₺₺₺)
-- `enlem`/`boylam`: boş bırakılabilir, ama girilirse "Yakınımda" özelliğinde çıkar
-- **4.3 puanın altındaki mekanlar otomatik elenir** (sitedeki kalite kuralı)
-
-**2. Betiği çalıştır:**
+Overture her ay yeni sürüm yayınlar. İki üç ayda bir yenilemek yeterlidir:
 
 ```bash
-python3 tools/build_dataset.py
+pip install duckdb                          # yalnızca ilk seferde
+python3 tools/build_dataset.py              # en yeni sürümü indirir (~100 MB), listeyi yazar
+python3 -m unittest discover -s tools       # veri kurallarının testi
+./gradlew testDebugUnitTest                 # üretilen listenin testi
 ```
 
-**3. Uygulamayı yeniden derleyip yayınla.**
+Testler geçerse `versionCode` değerini artırıp yeni sürümü yayınla. Testler
+tanınmayan bir veri kaynağı bulursa durur: önce o kaynağın lisansına bak, sonra
+`DataSource.kt` dosyasına ekle.
 
-Şehir listesini değiştirmek istersen `tools/data/cities.csv` dosyasını düzenle.
+### Elle ekleme, düzeltme ve çıkarma
 
-### Koordinat ve puanı nereden bulurum?
+`tools/data/duzeltmeler.csv` dosyasını Excel, Numbers ya da Google E-Tablolar ile
+aç, satır ekle, CSV (UTF-8) olarak kaydet ve `build_dataset.py` betiğini yeniden
+çalıştır. Bu satırlar her güncellemede yeniden uygulanır.
 
-Google Haritalar'da mekanı aç:
+| islem | il | ilce | ad | turler | adres | telefon | enlem | boylam | not |
+|---|---|---|---|---|---|---|---|---|---|
+| ekle | Kocaeli | Gebze | Örnek Lokantası | lokanta\|corba | Örnek Cad. No:5 | 0262 123 45 67 | 40.80276 | 29.43068 | kullanıcı önerdi |
+| çıkar | Kocaeli | Gebze | Kapanan Kebapçı | | | | | | kapandı |
 
-- **Puan ve yorum sayısı** sayfada zaten yazıyor
-- **Koordinat**: mekana sağ tıkla → çıkan sayı çiftini kopyala (`39.9334, 32.8597`)
-- **Adres ve telefon** yine aynı sayfada
+- **ekle**: yeni bir yer ekler. Aynı yer listede varsa bilgilerini bu satırla değiştirir.
+- **çıkar**: o ilçede bu adı taşıyan yeri listeden siler. Listeden çıkarılmak
+  isteyen işletme için de bunu kullan.
+- `turler`: `manti`, `corba`, `balik`, `kofte`, `pide`, `doner`, `kebap`,
+  `kahvalti`, `lokanta`; birden çoksa `|` ile ayır. İlki tabelanın
+  rengini ve simgesini belirler.
+- `telefon`: yalnızca sabit hat ya da 444'lü numara.
+- Bilgileri işletmenin kendisinden ya da yerinde öğren, Google Haritalar'dan
+  kopyalama. Koordinatı lokantadayken telefonunun pusula ya da GPS uygulamasından
+  okuyabilirsin.
 
-Tek seferlik toplu veri çekmek istersen Google Places API'yi bir kez kullanıp
-sonucu CSV'ye dökebilirsin — ama uygulama bunu asla çalışma anında yapmaz.
+## Kullanıcı önerileri ve destek adresi
+
+Şehir sayfasının sonundaki **Lokanta öner** düğmesiyle kullanıcı lokanta
+önerebilir. Öneri onun telefonunda saklanır; gönder düğmesine basınca sana
+ulaşması için bir destek adresi gerekir:
+
+`app/src/main/res/values/strings.xml` → `support_email`
+
+- **Doluysa** öneri bu adrese e-posta taslağı olarak açılır, "Hakkında" ekranında
+  iletişim bölümü görünür.
+- **Boşsa** (şu an böyle) kullanıcı önerisini yalnızca kendi seçtiği kişiyle
+  paylaşabilir, sana ulaşmaz. Yayından önce doldur.
+
+## Konum neden yaklaşık?
+
+Uygulama yalnızca **yaklaşık konum** izni ister. Bu yüzden konumdan ölçülen
+uzaklıklar "yaklaşık 2 km" diye yazılır ve birbirine çok yakın lokantaların sırası
+şaşabilir. Kesin konum istenirse Google Play'e gerekçe bildirmek gerekir.
+Kullanıcı ilçesini elle seçerse uzaklıklar o ilçenin merkezinden ölçülür.
 
 ## Geliştirme
 
 ```bash
-# Veriyi derle
-python3 tools/build_dataset.py
-
-# Uygulama simgelerini yeniden üret (gerekirse)
-python3 tools/make_icons.py
-
-# Testleri çalıştır
+# Testler
 ./gradlew testDebugUnitTest
+python3 -m unittest discover -s tools
 
 # Kurulabilir dosya üret
 ./gradlew assembleDebug      # test sürümü
-./gradlew assembleRelease    # yayın sürümü (~1,5 MB)
+./gradlew assembleRelease    # yayın sürümü (~3 MB); imza dosyası yoksa imzasız çıkar, telefona kurulmaz
 ```
 
 Android Studio ile açmak için: klasörü "Open" ile aç, ▶️ butonuna bas.
@@ -123,11 +161,12 @@ Android Studio ile açmak için: klasörü "Open" ile aç, ▶️ butonuna bas.
 ## Teknik
 
 - Kotlin + Jetpack Compose (Material 3)
-- Veri: gömülü JSON (`org.json` ile okunur, ek kütüphane yok)
-- Kalıcı depolama: Jetpack DataStore (favoriler + öneriler)
-- Konum: Google Play Services Location
-- Min Android 7.0 (API 24) · Hedef Android 15 (API 35)
-- Yayın sürümü R8 ile küçültülür (~1,5 MB)
+- Veri: gömülü TSV dosyası, `RestaurantParser` okur; `Dataset` sorgular
+- Kalıcı depolama: Jetpack DataStore (favoriler, öneriler, seçilen ilçe)
+- Konum: Google Play Hizmetleri; yoksa Android'in kendi konum kaydı
+- Min Android 7.0 (API 24) · Hedef Android 16 (API 36)
+- Gradle 8.14.3 (sarmalayıcıyla gelir) · Android Gradle Plugin 8.13.2 · Java 17
+- Yayın sürümü R8 ile küçültülür
 
 ## Google Play'e yayınlama
 
@@ -166,14 +205,18 @@ yüklenecek dosya budur (APK değil).
 | `feature-graphic.png` | Öne çıkan görsel (zorunlu) |
 | `magaza-metinleri.md` | Başlık, açıklamalar, form cevapları |
 | `gizlilik-politikasi.md` | Gizlilik politikası metni |
+| `kaynak/` | Logo, simge ve öne çıkan görselin düzenlenebilir hâlleri (SVG) |
+| `eski-cizimler/` | Eski logo ve yemek çizimleri; uygulama artık kullanmıyor, silinebilir |
 
 Senin yapman gerekenler:
 
 1. [Play Console](https://play.google.com/console) hesabı aç (tek seferlik 25 USD)
-2. Gizlilik politikasını bir web adresinde yayımla (yöntem `magaza-metinleri.md` içinde)
-3. Telefonundan en az 2 ekran görüntüsü al
-4. `magaza-metinleri.md` içindeki metinleri ve form cevaplarını kopyala
-5. `.aab` dosyasını yükle
+2. Uygulamanın adını ve kimliğini (`applicationId`) kesinleştir. Kimlik ilk
+   yüklemeden sonra bir daha değiştirilemez
+3. Gizlilik politikasını bir web adresinde yayımla (yöntem `magaza-metinleri.md` içinde)
+4. Telefonundan en az 2 ekran görüntüsü al
+5. `magaza-metinleri.md` içindeki metinleri ve form cevaplarını kopyala
+6. `.aab` dosyasını yükle
 
 ### Sürüm numarası
 

@@ -1,112 +1,96 @@
 package com.esnaflokantalari.app.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Typography
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.ProvidableCompositionLocal
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
 
-// --- Açık tema ---
-private val TerracottaLight = Color(0xFFB6392C)
-private val TerracottaDarkLight = Color(0xFF8E2A1F)
-private val TerracottaContainerLight = Color(0xFFF6D9CF)
-private val CreamLight = Color(0xFFFBF3EA)
-private val CreamSurfaceLight = Color(0xFFF4E9DE)
-private val OnCreamLight = Color(0xFF241A15)
-private val MutedBrownLight = Color(0xFF7A6A5F)
-private val ChipBackgroundLight = Color(0xFFEFE3D6)
-private val StarGoldLight = Color(0xFFC98A16)
+/** Yazıların, dolu düğmelerin ve sarı tabelanın mürekkebi. */
+private val Ink = Color(0xFF14202B)
 
-// --- Karanlık tema ---
-private val TerracottaDarkMode = Color(0xFFFFB4A6)
-private val TerracottaContainerDarkMode = Color(0xFF5C2018)
-private val SurfaceDarkMode = Color(0xFF2A211C)
-private val BackgroundDarkMode = Color(0xFF1B1512)
-private val OnSurfaceDarkMode = Color(0xFFF0E4DC)
-private val MutedDarkMode = Color(0xFFBCA79B)
-private val ChipBackgroundDarkMode = Color(0xFF3A2E27)
-private val StarGoldDarkMode = Color(0xFFE8BC5A)
+/**
+ * Emaye tabela renkleri. Yazı zeminde en az 4,5:1 karşıtlık verir; koyu temada da
+ * değişmez, çünkü tabelanın kendisi sokakta da akşam renk değiştirmez.
+ */
+enum class SignColor(val background: Color, val content: Color) {
+    Red(Color(0xFFC0272D), Color.White),
+    Green(Color(0xFF1C6A49), Color.White),
+    Yellow(Color(0xFFF2B32B), Ink),
 
+    /** Balık ve bütün yer adları. */
+    Blue(Color(0xFF17508C), Color.White),
+}
+
+// Renk şemasındaki görevler:
+//   primary    dolu düğme, yazı alanı çerçevesi (mürekkep)
+//   secondary  dokunulabilir yazı ve simge (mavi)
+//   tertiary   seçili sekme ve favori kalbi (kırmızı)
+//   background sayfa, surface liste ve kartlar
 private val LightColors = lightColorScheme(
-    primary = TerracottaLight,
+    primary = Ink,
     onPrimary = Color.White,
-    primaryContainer = TerracottaContainerLight,
-    onPrimaryContainer = TerracottaDarkLight,
-    secondary = TerracottaDarkLight,
+    primaryContainer = Color(0xFFDCE4E9),
+    onPrimaryContainer = Ink,
+    secondary = Color(0xFF17508C),
     onSecondary = Color.White,
-    secondaryContainer = ChipBackgroundLight,
-    onSecondaryContainer = OnCreamLight,
-    background = CreamLight,
-    onBackground = OnCreamLight,
+    secondaryContainer = Color(0xFFDCE7F2),
+    onSecondaryContainer = Color(0xFF103D6C),
+    tertiary = Color(0xFFC0272D),
+    onTertiary = Color.White,
+    background = Color(0xFFEEF2F3),
+    onBackground = Ink,
     surface = Color.White,
-    onSurface = OnCreamLight,
-    surfaceVariant = CreamSurfaceLight,
-    onSurfaceVariant = MutedBrownLight,
-    outline = MutedBrownLight,
+    onSurface = Ink,
+    surfaceVariant = Color(0xFFE2E8EB),
+    onSurfaceVariant = Color(0xFF4A5965),
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color.White,
+    surfaceContainer = Color.White,
+    surfaceContainerHigh = Color(0xFFE8EDEF),
+    surfaceContainerHighest = Color(0xFFE2E8EB),
+    outline = Color(0xFF72818C),
+    outlineVariant = Color(0xFFD3DCE1),
+    error = Color(0xFFB3261E),
+    onError = Color.White,
 )
 
 private val DarkColors = darkColorScheme(
-    primary = TerracottaDarkMode,
-    onPrimary = Color(0xFF5C1008),
-    primaryContainer = TerracottaContainerDarkMode,
-    onPrimaryContainer = Color(0xFFFFDAD3),
-    secondary = Color(0xFFE7BDB4),
-    onSecondary = Color(0xFF44231D),
-    secondaryContainer = ChipBackgroundDarkMode,
-    onSecondaryContainer = OnSurfaceDarkMode,
-    background = BackgroundDarkMode,
-    onBackground = OnSurfaceDarkMode,
-    surface = SurfaceDarkMode,
-    onSurface = OnSurfaceDarkMode,
-    surfaceVariant = ChipBackgroundDarkMode,
-    onSurfaceVariant = MutedDarkMode,
-    outline = MutedDarkMode,
+    primary = Color(0xFFECF1F4),
+    onPrimary = Ink,
+    primaryContainer = Color(0xFF2C3B46),
+    onPrimaryContainer = Color(0xFFECF1F4),
+    secondary = Color(0xFF9CC8F7),
+    onSecondary = Color(0xFF0B2E52),
+    secondaryContainer = Color(0xFF1F3B57),
+    onSecondaryContainer = Color(0xFFD5E8FC),
+    tertiary = Color(0xFFFF9A93),
+    onTertiary = Color(0xFF5B0A0E),
+    background = Color(0xFF0F171D),
+    onBackground = Color(0xFFECF1F4),
+    surface = Color(0xFF18232B),
+    onSurface = Color(0xFFECF1F4),
+    surfaceVariant = Color(0xFF22303A),
+    onSurfaceVariant = Color(0xFFA9B7C1),
+    surfaceContainerLowest = Color(0xFF0F171D),
+    surfaceContainerLow = Color(0xFF18232B),
+    surfaceContainer = Color(0xFF18232B),
+    surfaceContainerHigh = Color(0xFF22303A),
+    surfaceContainerHighest = Color(0xFF2C3B46),
+    outline = Color(0xFF7F8F9B),
+    outlineVariant = Color(0xFF2C3A44),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
 )
 
-/**
- * Temanın kendi renk şemasında karşılığı olmayan, uygulamaya özel renkler.
- * Böylece karanlık modda da doğru tonlar kullanılır.
- */
-data class AppAccents(
-    val star: Color,
-    val chip: Color,
-    val brand: Color,
-    val brandContainer: Color,
-    val softSurface: Color,
-)
-
-private val LocalAppAccents: ProvidableCompositionLocal<AppAccents> = compositionLocalOf {
-    AppAccents(
-        star = StarGoldLight,
-        chip = ChipBackgroundLight,
-        brand = TerracottaLight,
-        brandContainer = TerracottaContainerLight,
-        softSurface = CreamSurfaceLight,
-    )
-}
-
-// Ekranlarda kısa yoldan kullanmak için.
-val StarGold: Color @Composable get() = LocalAppAccents.current.star
-val ChipBackground: Color @Composable get() = LocalAppAccents.current.chip
-val Terracotta: Color @Composable get() = LocalAppAccents.current.brand
-val TerracottaContainer: Color @Composable get() = LocalAppAccents.current.brandContainer
-val CreamSurface: Color @Composable get() = LocalAppAccents.current.softSurface
-
-private val AppTypography = Typography(
-    headlineSmall = TextStyle(fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 32.sp),
-    titleLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 26.sp),
-    titleMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp),
-    bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 24.sp),
-    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),
-    labelLarge = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 18.sp),
+private val AppShapes = Shapes(
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(18.dp),
 )
 
 @Composable
@@ -114,29 +98,10 @@ fun EsnafLokantalariTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    val accents = if (darkTheme) {
-        AppAccents(
-            star = StarGoldDarkMode,
-            chip = ChipBackgroundDarkMode,
-            brand = TerracottaDarkMode,
-            brandContainer = TerracottaContainerDarkMode,
-            softSurface = ChipBackgroundDarkMode,
-        )
-    } else {
-        AppAccents(
-            star = StarGoldLight,
-            chip = ChipBackgroundLight,
-            brand = TerracottaLight,
-            brandContainer = TerracottaContainerLight,
-            softSurface = CreamSurfaceLight,
-        )
-    }
-
-    CompositionLocalProvider(LocalAppAccents provides accents) {
-        MaterialTheme(
-            colorScheme = if (darkTheme) DarkColors else LightColors,
-            typography = AppTypography,
-            content = content,
-        )
-    }
+    MaterialTheme(
+        colorScheme = if (darkTheme) DarkColors else LightColors,
+        typography = AppTypography,
+        shapes = AppShapes,
+        content = content,
+    )
 }

@@ -1,0 +1,5 @@
+# Windows'ta da uygulamaya gömülen metinlerin ve betiklerin satır sonları değişmesin.
+/gradlew text eol=lf
+*.bat text eol=crlf
+*.tsv text eol=lf
+app/src/main/assets/licenses/*.txt text eol=lf

@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">Gurme</string>
+
+    <!--
+      Kullanıcıların ve işletmelerin yazacağı destek adresi. Boşken "Hakkında"
+      ekranında iletişim bölümü gösterilmez; yayından önce doldurulmalı.
+    -->
+    <string name="support_email" translatable="false"></string>
 </resources>

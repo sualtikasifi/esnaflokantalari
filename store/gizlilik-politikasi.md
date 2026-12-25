@@ -1,12 +1,12 @@
 # Gizlilik Politikası — Gurme
 
-**Son güncelleme:** 22 Ağustos 2026
+**Son güncelleme:** 24 Aralık 2026
 
 ## Kısaca
 
-Gurme uygulaması **hiçbir kişisel veri toplamaz, saklamaz veya
-paylaşmaz.** Uygulamanın sunucusu yoktur. Girdiğiniz veya uygulamanın eriştiği
-her şey yalnızca kendi cihazınızda kalır.
+Gurme uygulaması **sizden hiçbir kişisel veri toplamaz ve paylaşmaz.**
+Uygulamanın sunucusu da internet izni de yoktur. Favorileriniz ve önerileriniz
+kendi cihazınızda durur.
 
 ## Topladığımız veriler
 
@@ -20,45 +20,50 @@ her şey yalnızca kendi cihazınızda kalır.
 
 ## Konum bilgisi
 
-"Yakınımdaki Lokantalar" ve "Bugün ne yesem?" özellikleri için **isteğe bağlı**
-olarak yaklaşık konum izni isteriz.
+"Yakınımda" özelliği için **isteğe bağlı** olarak yaklaşık konum izni isteriz.
 
-- Konum bilgisi yalnızca cihazınızın belleğinde, o an için kullanılır
-- **Hiçbir yere gönderilmez**, kaydedilmez, kimseyle paylaşılmaz
-- İzni reddederseniz uygulamanın geri kalanı normal çalışmaya devam eder
+- Konumunuzu telefonunuzun kendi konum hizmeti bulur
+- Konumunuz **hiçbir yere gönderilmez** ve kimseyle paylaşılmaz
+- Uygulama koordinatlarınızı kaydetmez; yalnızca çalışırken bellekte tutar. Ana
+  ekrana widget eklerseniz, widget'ın gösterdiği ilçe adı, en yakın 3 lokanta,
+  uzaklıkları ve saati telefonunuzda saklanır
+- İzin vermezseniz ilinizi ve ilçenizi elle seçebilirsiniz; uygulamanın geri
+  kalanı normal çalışmaya devam eder
 - İzni istediğiniz zaman telefon ayarlarından geri alabilirsiniz
 
-## Fotoğraflar
+## Cihazda saklanan veriler
 
-Bir lokantaya fotoğraf ekleyebilirsiniz.
-
-- Fotoğraf yalnızca cihazınızın uygulama klasöründe saklanır
-- Hiçbir sunucuya yüklenmez
-- Uygulamayı silerseniz fotoğraflar da silinir
-- Fotoğraf seçmek için Android'in sistem seçicisi kullanılır; uygulama
-  galerinizin tamamına erişmez, yalnızca seçtiğiniz dosyayı alır
-
-## Cihazda saklanan diğer veriler
-
-Aşağıdakiler yalnızca cihazınızda tutulur ve uygulama silindiğinde kaybolur:
+Aşağıdakiler cihazınızda tutulur ve uygulamayı silince silinir:
 
 - Favori lokantalarınız
 - Eklediğiniz lokanta önerileri
-- Eklediğiniz fotoğraflar
+- Elle seçtiğiniz il ve ilçe
+- Widget eklediyseniz gösterdiği liste (widget'ı kaldırınca silinir)
+- Uygulama beklenmedik biçimde kapanırsa hata kaydı (bir sonraki açılışta size
+  gösterilir ve silinir)
+
+Telefonunuzun yedeklemesi açıksa favorileriniz ve önerileriniz kendi Google
+hesabınızdaki yedeğe de girer; böylece yeni telefonunuzda geri gelir. Seçtiğiniz
+ilçe, widget'ın listesi ve hata kaydı bu yedeğe girmez. Yedeğe bizim erişimimiz yoktur, telefonunuzun
+ayarlarından kapatabilir ya da silebilirsiniz.
 
 ## Lokanta önerileri
 
-Bir lokanta önerdiğinizde, öneri cihazınızda saklanır. "Gönder" düğmesine
-basarsanız, telefonunuzun paylaşım menüsü açılır ve öneriyi **siz** seçtiğiniz
-uygulamayla (e-posta, WhatsApp vb.) iletirsiniz. Uygulama arka planda kendi
-başına hiçbir şey göndermez.
+Bir lokanta önerdiğinizde, öneri cihazınızda saklanır. Gönder düğmesine
+basarsanız telefonunuzun e-posta ya da paylaşım uygulaması açılır ve öneriyi
+**siz** iletirsiniz. Uygulama arka planda kendi başına hiçbir şey göndermez.
+
+Bize e-posta gönderirseniz adresinizi ve yazdıklarınızı yalnızca size yanıt
+vermek ve listeyi düzeltmek için kullanırız.
 
 ## İnternet bağlantısı
 
-Uygulama çalışmak için internet gerektirmez ve çalışma sırasında hiçbir sunucuya
-bağlanmaz. Yalnızca aşağıdaki durumlarda başka bir uygulamayı açar:
+Uygulama hiçbir sunucuya bağlanmaz. Yalnızca siz istediğinizde başka bir
+uygulamayı açar:
 
-- "Yol Tarifi Al" → harita uygulamanız
+- "Yol tarifi" → harita uygulamanız ya da tarayıcınız (lokantanın konumu iletilir)
+- "Yorum ve fotoğraflar" → Google Haritalar ya da tarayıcınız
+  (lokantanın adı aranır)
 - "Ara" → telefon uygulamanız
 - "Paylaş" → seçtiğiniz uygulama
 
@@ -66,9 +71,13 @@ Bu noktadan sonrası ilgili uygulamanın kendi gizlilik politikasına tabidir.
 
 ## Lokanta bilgilerinin kaynağı
 
-Uygulamadaki lokanta adları, adresleri ve puanları Google Haritalar verilerinden
-derlenmiştir ve uygulamanın içine gömülüdür. Uygulama çalışırken Google'a istek
-göndermez.
+Lokanta bilgileri Overture Maps Foundation'ın açık verisinden derlenmiştir
+(Foursquare, Meta, Microsoft ve Uberall kayıtları). İlçe adları ve merkezleri
+GeoNames verisidir. Kaynaklar ve lisansları uygulamadaki "Hakkında" ekranındadır.
+
+Listede işletmelerin adı, adresi, yemek türü, konumu ve sabit telefonu bulunur;
+cep telefonu numarası bulunmaz. İşletmenizin bilgisinin düzeltilmesini ya da
+listeden çıkarılmasını istiyorsanız aşağıdaki adrese yazabilirsiniz.
 
 ## Çocukların gizliliği
 

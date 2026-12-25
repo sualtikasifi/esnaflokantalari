@@ -1,6 +1,7 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Konum yalnızca "Yakınımdaki Lokantalar" için, isteğe bağlı. -->
+    <!-- Yalnızca yaklaşık konum; yakındaki lokantalar için, isteğe bağlı. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <uses-feature
@@ -32,12 +33,14 @@
 
     <application
         android:allowBackup="true"
-        android:fullBackupContent="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.EsnafLokantalari">
+        android:theme="@style/Theme.EsnafLokantalari"
+        tools:targetApi="31">
 
         <activity
             android:name=".MainActivity"
@@ -49,5 +52,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Ana ekran widget'ı: en yakın 3 lokanta. -->
+        <receiver
+            android:name=".widget.NearestWidget"
+            android:label="@string/widget_title"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_nearest_info" />
+        </receiver>
     </application>
 </manifest>

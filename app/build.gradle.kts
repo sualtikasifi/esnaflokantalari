@@ -8,7 +8,7 @@ plugins {
 /**
  * Yayın imzası bilgileri repoya girmez. Kök dizindeki `keystore.properties`
  * dosyasından okunur (bkz. keystore.properties.example).
- * Dosya yoksa test anahtarına düşer, böylece derleme her zaman çalışır.
+ * Dosya yoksa test anahtarına düşer; o da yoksa paket imzasız derlenir (Play kabul etmez).
  */
 val keystoreProperties = Properties().apply {
     val file = rootProject.file("keystore.properties")
@@ -19,16 +19,14 @@ val hasReleaseKeystore = keystoreProperties.getProperty("storeFile")
 
 android {
     namespace = "com.esnaflokantalari.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.esnaflokantalari.app"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 39
-        versionName = "2.6.0"
-
-        resourceConfigurations += listOf("tr", "en")
+        targetSdk = 36
+        versionCode = 40
+        versionName = "3.0.0"
     }
 
     signingConfigs {
@@ -55,9 +53,9 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName(
-                if (hasReleaseKeystore) "release" else "testRelease",
-            )
+            signingConfig = signingConfigs
+                .getByName(if (hasReleaseKeystore) "release" else "testRelease")
+                .takeIf { it.storeFile != null }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -78,6 +76,10 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+    }
+
+    androidResources {
+        localeFilters += listOf("tr", "en")
     }
 
     buildFeatures {
@@ -116,10 +118,9 @@ dependencies {
     implementation("com.google.android.gms:play-services-location:21.3.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
 
-    // Lokanta fotoğraflarını (foto_url) göstermek için
-    implementation("io.coil-kt:coil-compose:2.6.0")
-
     testImplementation("junit:junit:4.13.2")
+    // Favori kaydı testleri için: android.jar içindeki org.json birim testinde çalışmaz
+    testImplementation("org.json:json:20240303")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
 
     debugImplementation("androidx.compose.ui:ui-tooling")

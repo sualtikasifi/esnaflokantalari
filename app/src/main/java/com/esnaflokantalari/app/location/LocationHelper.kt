@@ -4,87 +4,85 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
+import android.location.Location
 import android.location.LocationManager
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
+import com.esnaflokantalari.app.model.GeoPoint
+import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.android.gms.tasks.Task
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 
-data class LatLng(val latitude: Double, val longitude: Double)
-
 sealed interface LocationResult {
-    data class Success(val location: LatLng) : LocationResult
+    data class Success(val point: GeoPoint) : LocationResult
     data object PermissionMissing : LocationResult
     data object ServiceDisabled : LocationResult
     data object Unavailable : LocationResult
 }
 
+/**
+ * Cihazın yaklaşık konumunu bir kez okur. Yalnızca yaklaşık konum izni istenir:
+ * çevredeki lokantaları bulmaya yeter, Google Play'de ayrıca gerekçe istemez.
+ */
 object LocationHelper {
 
-    private const val FRESH_FIX_TIMEOUT_MS = 8_000L
+    const val PERMISSION = Manifest.permission.ACCESS_COARSE_LOCATION
 
-    /** Bu süreden eski bir "son bilinen konum" güvenilir sayılmaz, tazesi beklenir. */
-    private const val MAX_LAST_LOCATION_AGE_MS = 2 * 60 * 1000L
+    private const val TIMEOUT_MS = 8_000L
 
-    /**
-     * Konumu şu sırayla dener:
-     *   1. Taze konum ölçümü (yüksek doğruluk, zaman aşımlı) — kullanıcı yer
-     *      değiştirmiş olabileceği için bu ÖNCE denenir, sonuç anında görülsün diye.
-     *   2. Taze ölçüm zaman aşımına uğrarsa, yeterince yakın zamanlı "son bilinen
-     *      konum" kabul edilir (2 dakikadan eskiyse reddedilir — aksi halde
-     *      kullanıcı taşındıktan sonra bile eski konum gösterilmeye devam eder).
-     *   3. Sistem konum sağlayıcısının kaydı (son çare).
-     */
+    /** Bu kadar yeni bir ölçüm varsa yenisi beklenmez. */
+    private const val RECENT_MS = 60_000L
+
+    /** Yeni ölçüm alınamazsa kabul edilecek en eski konum. Daha eskisi başka bir semte ait olabilir. */
+    private const val MAX_FALLBACK_AGE_MS = 10 * 60_000L
+
+    fun hasPermission(context: Context): Boolean =
+        ContextCompat.checkSelfPermission(context, PERMISSION) == PackageManager.PERMISSION_GRANTED
+
     @SuppressLint("MissingPermission")
     suspend fun currentLocation(context: Context): LocationResult {
         if (!hasPermission(context)) return LocationResult.PermissionMissing
-        if (!isLocationEnabled(context)) return LocationResult.ServiceDisabled
+
+        val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        val providers = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
+        if (providers.none { manager.isProviderEnabled(it) }) return LocationResult.ServiceDisabled
 
         val client = LocationServices.getFusedLocationProviderClient(context)
-
-        val fresh = withTimeoutOrNull(FRESH_FIX_TIMEOUT_MS) {
-            runCatching {
-                client.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null).await()
-            }.getOrNull()
+        val request = CurrentLocationRequest.Builder()
+            .setPriority(Priority.PRIORITY_HIGH_ACCURACY)
+            .setMaxUpdateAgeMillis(RECENT_MS)
+            .setDurationMillis(TIMEOUT_MS)
+            .build()
+        val location = withTimeoutOrNull(TIMEOUT_MS + 1_000) {
+            client.getCurrentLocation(request, null).awaitOrNull()
+                ?: client.lastLocation.awaitOrNull()?.takeIf(::isUsable)
         }
-        if (fresh != null) return LocationResult.Success(LatLng(fresh.latitude, fresh.longitude))
+            // Google Play hizmetleri olmayan ya da yanıt vermeyen telefonda sistemin kendi kaydı.
+            ?: providers.firstNotNullOfOrNull { provider ->
+                runCatching { manager.getLastKnownLocation(provider) }.getOrNull()?.takeIf(::isUsable)
+            }
 
-        val last = runCatching { client.lastLocation.await() }.getOrNull()
-        val lastAgeMs = last?.let { SystemClock.elapsedRealtime() - it.elapsedRealtimeNanos / 1_000_000 }
-        if (last != null && lastAgeMs != null && lastAgeMs <= MAX_LAST_LOCATION_AGE_MS) {
-            return LocationResult.Success(LatLng(last.latitude, last.longitude))
-        }
-
-        systemLastKnown(context)?.let { return LocationResult.Success(it) }
-
-        return LocationResult.Unavailable
+        return location
+            ?.let { LocationResult.Success(GeoPoint(it.latitude, it.longitude)) }
+            ?: LocationResult.Unavailable
     }
 
-    fun hasPermission(context: Context): Boolean =
-        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED ||
-            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED
+    private fun isUsable(location: Location): Boolean =
+        SystemClock.elapsedRealtime() - location.elapsedRealtimeNanos / 1_000_000 <= MAX_FALLBACK_AGE_MS
 
-    private fun isLocationEnabled(context: Context): Boolean {
-        val manager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
-            ?: return false
-        return manager.isProviderEnabled(LocationManager.GPS_PROVIDER) ||
-            manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
-    }
-
-    /** Play Services boş dönerse sistemin kendi kaydına bakılır. */
-    @SuppressLint("MissingPermission")
-    private fun systemLastKnown(context: Context): LatLng? {
-        val manager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
-            ?: return null
-        val providers = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
-        for (provider in providers) {
-            val location = runCatching { manager.getLastKnownLocation(provider) }.getOrNull()
-            if (location != null) return LatLng(location.latitude, location.longitude)
-        }
-        return null
+    /** Hata olursa null; arama iptal edildiyse (ör. kullanıcı elle yer seçti) gerçekten durur. */
+    private suspend fun <T> Task<T>.awaitOrNull(): T? = try {
+        await()
+    } catch (e: CancellationException) {
+        currentCoroutineContext().ensureActive()
+        null
+    } catch (e: Exception) {
+        null
     }
 }

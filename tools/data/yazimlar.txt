@@ -1,0 +1,107 @@
+# Türkçe harfsiz yazılmış kelimelerin doğrusu. Kaynakta "Cicek", "Pıdem", "KOFTECI" diye
+# geçen ad ve adresler, harfleri buradaki bir kelimeyle aynıysa ondaki gibi yazılır.
+#
+# Yalnızca tek doğru yazımı olan kelimeler: "Koy" ile "Köy", "Köse" ile "Köşe", "Tas" ile
+# "Taş" ikisi de doğru olabildiği için burada yoktur. Sıra önemli değildir; "#" ile
+# başlayan satır atlanır.
+#
+# Harfi eksik ya da karışık yazılmış kelimeler en altta "yanlışı=doğrusu" diye durur.
+Abalıoğlu Ablanın Acı Açık Açıkgöz Acıktım Acıpayam Adaklı Adanalı Adıyaman Adıyamanlı Ağa Ağacı Ağanın
+Ağlasun Ağrı Aile Akçaabat Akçakale Akçakoca Akçalar Akçatekir Akçay Akın Akıncılar Akköprü Akkuş Akpınar
+Akşehir Aktaş Akyazı Alabalık Alaçam Alaçatı Alanı Alaplı Alaşehir Ali Alibaba Alışveriş Altı Altın Altındağ
+Altındere Altınkum Altınoluk Altınova Altınşiş Altıntaş Altıntepsi Altınyüzük Apaydın Arası Ardanuç Ardeşen
+Arif Arılı Arkadaş Arpacı Aşçı Aşevi Aşık Aşikar Aşina Aşiyan Aşkın Aşkına Aşkınlar Aslı Asmaaltı Asmalı Asrın
+Ataköy Ataşehir Atatürk Ateş Ateşi Atölyesi Avcılar Avşar Avşaroğlu Aydın Aydınlar Aydoğan Aydoğanlar Aydoğdu
+Aygün Aykaç Ayşe Ayşegül Ayşem Ayşen Aytaç Ayvalık Babanın Bacı Bağbaşı Bağcılar Bağdat Bağdatlı Bağlar
+Bağlarbaşı Bağlıca Bahçe Bahçeli Bahçem Bahçeşehir Bahçesi Bakırcılar Bakırköy Bakırlı Balcı Balık Balıkçı
+Balıkçılık Balıkçım Balıkçısı Balıkevi Balıklı Balıklıgöl Bandırma Barbekü Barınağı Barış Bartın Başak
+Başakşehir Başaran Başdeğirmen Başı Başka Başkale Başkan Başkanın Başkent Başoğlu Başyazıcı Batıkent Battı
+Bayındır Bayırköy Beğendik Behçet Beleş Berçem Beşikdüzü Beşiktaş Beşirli Beşyol Beyazgül Beyazıt Beydağı
+Beykonağı Beylikdüzü Beyoğlu Beyrancı Bıçağı Bıçak Binbaşı Bingöl Bistro Bizim Boğaz Boğazı Boğaziçi Boğazkale
+Bolkepçe Bombacı Böreği Börek Börekçisi Borsası Boşnak Bostancı Bostanlı Bozdağ Bozkır Büfe Buğdaylı Bükme
+Bülbül Bülent Buluş Bulvarı Bünyamin Burçak Büro Büryan Büyük Büyükçekmece Büyükkarıştıran Çabuk Caddesi Çadır
+Çağan Çağdaş Çağlayan Çağlı Çağrı Çakır Çakırlar Çakmak Çalı Çalıkuşu Çalışkan Çamaltı Çamardı Çamlıbel
+Çamlıca Çamlıdağ Çamlıhemşin Çamlık Çamlıtepe Çanakkale Canciğer Çandır Cangül Canım Çankaya Canlı Çapa Çapar
+Çapari Çardak Çarşı Çarşıbaşı Çarşısı Çatal Çatı Çavuş Çavuşbaşı Çavuşoğlu Çay Çayağzı Çaybahçesi Çaydeğirmeni
+Çayırdere Çayırlı Çayırova Çayyolu Çekmeköy Çelebi Çelik Çeltik Çenesuyu Çengel Çengelköy Çerkeş Çerkezköy
+Çeşitleri Çeşme Çeşmebaşı Çeşmesi Çetin Çetinkaya Çetinler Çevirme Cevizaltı Cevizlibağ Çevre Çevreyolu
+Çibörek Çiçeği Çiçek Çiçekli Çiftliği Çiftlik Çiğbörek Çiğdem Ciğer Ciğerci Ciğercim Ciğercisi Ciğeri Ciğerim
+Çiğköfte Cihan Çikolata Çıldır Çilek Çılgın Çiloğlu Çınar Çınaraltı Çırağan Çıtır Cıvıklısı Çoban Çobanoğlu
+Çökmez Çolpan Çömçe Cömert Çömlek Çöp Çorba Çorbacı Çorbacım Çorbacısı Çorbacızade Çorbaları Çörek Çorlu Çoruh
+Coşar Coşkun Coşkunlar Coşkunoğlu Çukurova Cumalıkızık Cüneyt Çünür Dadaş Dadaşlar Dağ Dağı Dağıstan Dağkapı
+Dağlıoğlu Dalgıç Dalkıran Dargeçit Darıca Dayı Dayım Dayının Dedeoğlu Değirmen Değirmenaltı Değirmenbaşı
+Değirmencioğlu Değirmendere Demirdağ Denizkızı Dereiçi Dereköy Dervişoğlu Dikkaldırım Dikmen Dimçayı Dinç
+Dinçer Diriliş Dışkapı Diyarbakır Diyarı Doğa Doğal Doğan Doğanay Doğaner Doğanşar Doğanyurt Doğu Doğulu Doğuş
+Döner Dönerci Dönercim Dönercisi Dönergah Döneri Döneristan Dönertaş Dönmez Dörtler Dörtyol Döşemealtı Dumanlı
+Dünya Dünyası Durağı Durmuş Dürüm Dürümcü Dürümcüm Dürümcüsü Dürümevi Düvenönü Düzgün Efeoğlu Ekmeği Ekşioğlu
+Elazığ Elif Elmalı Enişte Erbaş Ercağ Erdinç Erdoğan Erdoğdu Ereğli Ereğlisi Erenköy Ergül Ersöz Ertaş
+Ertuğrul Eryiğit Eryılmaz Erzincan Eskişehir Eşmekaya Etçi Etliekmek Eylül Eyüp Eyüpoğlu Fabrikası Fatih
+Fenerbahçe Fesleğen Fidancılık Fırat Fırın Fırını Fırınlı Fish Fıstık Foça Garajı Garipçe Genç Gençler Gerçek
+Gökan Gökbey Gökçeada Gökçedere Gökdere Gökhan Gökkuşağı Gökova Gökpınar Göksel Göksu Göktaş Göktepe Gölbaşı
+Gölet Gölyazı Gönenç Gönül Görele Göreme Gören Görkem Gözcü Gözde Gözleme Göztepe Gözü Grill Güçlü Gül Gülay
+Gülbaba Gülbağ Gülbahar Gülcan Gülce Gülcem Güldeste Güler Güleryüz Gülistan Güllüsu Gülpınar Gültekin Gülüm
+Gümüş Gümüşhan Gümüşsuyu Günal Günbatımı Gündoğan Gündüz Gündüzbey Günebakan Güneş Güneşli Güney Güneysu
+Güngör Gürbüz Gürgentepe Gürler Gürpınar Gürsel Gürün Güveç Güven Güvenç Güvendik Güverte Güzel Güzelbahçe
+Güzelyalı Habeşi Hacı Hacıbaba Hacıbaşar Hacıbayram Hacıbey Hacıoğlu Hacıosman Hafızoğlu Hakiki Hakkı Halıkent
+Halil Halis Hancı Hanım Hanımeli Hanımın Harmanlık Hasanağa Hasbahçe Haşlama Havuzbaşı Hekimoğlu Helvacıoğlu
+Hemşin Hergün Hisarönü Hızır Hocaoğlu Hoş Hoşgör Hoşköy Hüdaverdi Hükümdar Hülya Hünerli Hünkar Hürriyet
+Hüseyin Hüsnü İbo İbrahim İçecekler İçel İçerenköy İçli İdris İğneada İhlas İhsan İhtiyar İkbal İkiler
+İkitelli İkizler İklim İkram İlbey İleri Ilgın İlham İlhami İlhan İlhanlı Ilıca İlkem İlker İlkin İlter İlyas
+İmamoğlu İmren İnanç İnce İnci İncim İnebolu İnegöl İnönü İntiba İpek İrem İrfan Irmak Işığı Işık Işıklar
+İskele İşkembe İşkembeci İşkembecisi İskender İskenderoğlu İskenderun Islama İşleri İsmail İsmet İsot İstanbul
+İstasyon İstek İstiklal İstinye İvedik Izgara İzmir İzmit İzzet Kaçar Kadayıf Kadı Kadıköy Kadıoğlu Kadir
+Kağıthane Kahvaltı Kahvaltıcı Kahvaltıcısı Kahvaltısı Kahyaoğlu Kalabalık Kalamış Kalıcı Kanatçı Kanatçım
+Kanatçısı Kanatlı Kandıra Kanlıca Kapalıçarşı Kapı Kapısı Kaplıca Karaağaç Karabük Karacaören Karadayı
+Karadeniz Karagöl Karagöz Karagözler Karahallı Karakeçili Karaköy Karakuş Karakuşlar Karapürçek Karataş Karcı
+Kardeş Kardeşim Kardeşler Kargalı Karınca Karlıova Karşısı Karşıyaka Karşıyakalı Kasapoğlu Kaşık Katık Kavacık
+Kavaklı Kavurmacı Kayaşehir Kaygısızlar Kayı Kayıboyu Kayıkçılar Kazım Kebabı Kebapçı Kebapçım Kebapçıoğlu
+Kebapçısı Keçiören Kekik Kellepaça Kemalpaşa Kemeraltı Kepçe Keşan Keşfet Kılçık Kılıç Kılıçkaya Kınacı Kınalı
+Kır Kirazlı Kırçiçeği Kırık Kırıntı Kırklareli Kırkpınar Kırmızı Kırşehir Kışla Kısmet Kıvılcım Kıyı Kıymalı
+Kızarmış Kızı Kızılay Kızılırmak Kızılören Kızlar Koç Koçak Köfte Köfteci Köftecim Köftecisi Köftesi Kokoreç
+Kokoreççi Kolaylı Kömür Kömürü Komutanın Konacık Konağı Konyaaltı Konyalı Konyalılar Konyalım Köprü Köprübaşı
+Körfez Köroğlu Köşebaşı Kösedağ Köseköy Köşem Köseoğlu Köşesi Köşk Köşkeroğlu Koşuyolu Kötekli Köyceğiz Köylüm
+Kozağaç Közde Küçük Küçükbakkalköy Küçükçekmece Küçükköy Küçükler Küçükpark Küçükyalı Kuğu Kültür Kültürü
+Kumbağ Kumkapı Kumyalı Kürek Kuruköprü Kuşadası Kütahya Lagün Lahmacunları Lavaş Lezzetli Limanı Lokantası
+Lokmacı Lüleburgaz Maçka Mahallesi Malatyalılar Mandacı Mandıra Mangalbaşı Manisalı Mantı Mantıcı Mantıcısı
+Mantısı Maraşlı Mardin Marina Marmaracık Maşukiye Mavişehir Meğri Memiş Menekşe Meraklı Mercimek Meriçli Meşe
+Meşelik Meşhur Metin Mevlüt Mevsim Milas Mirioğlu Mıstık Morkoç Mücahit Muğla Muhtarın Muhteşem Müjde Mümin
+Müptela Müskebi Mutfağı Nakkaş Namık Namlı Narlı Narlıbahçe Narlıkuyu Nazarköy Nazım Nazlı Necmi Neşe Neşeli
+Neşet Nevşehir Niğde Nilüfer Noktası Ocağı Ocakbaşı Odabaşı Ödemiş Oduncuoğlu Ofis Oğlu Oğul Oğulları Oğuzhan
+Ölmez Ömer Ömür Onbaşılar Öncü Önder Öner Önerler Ören Ormanı Örnek Ortaköy Osmancık Osmanlı Otağı Otantik
+Otoparkı Öykü Öz Özal Özbek Özcan Özcanlar Özçelik Özdemirler Özden Özel Özen Özenç Özenler Özer Özgüller
+Özgür Özkan Özkaradeniz Özkardeşler Özkonak Özlem Özlemin Özler Öznur Özsaray Öztekin Öztürk Paça Paçacı
+Paçacısı Padişah Palabıyık Palandöken Palanın Paşa Paşalı Paşam Paşanın Pastacılık Pazarcık Pazarı Pazarköy
+Pide Pideci Pidecisi Pilavcı Pilavcım Pilavcısı Piliç Pınar Pınarbaşı Pınarcık Pınargözü Pınarhisar Pınarlı
+Pişir Pişirici Pişiricisi Pişirim Pişirme Polatlı Rakı Raşit Reşat Restaurantı Restoranı Restorantı Rıdvan
+Rıfat Rıhtım Rıza Rumeli Rüyam Rüzgar Sadık Şafak Sağlam Sağlık Şah Şahane Şaheser Şahhane Şahin Şahinkaya
+Şahinler Şakir Saklambaç Saklı Saklıbahçe Saklıkent Salaş Şalgam Salih Salkım Salonları Samancı Şamdan
+Şampiyon Sanayi Şanlıurfa Şaphane Saraç Sarayı Sarıgazi Sarıgül Sarıhan Sarıkaya Sarıkayalar Sarıköy Sarıoğlu
+Sarıyer Şark Şarkışla Sarnıç Şaşkın Şaşmaz Satır Şato Şavarma Savaş Seçkin Seçkinler Şef Sefaköy Sefası
+Sefertası Şehir Şehit Şehr Şehremini Şehri Şehrin Şehzade Şehzadem Şeker Şelale Şelalesi Selçuk Şemikler Şemsi
+Şendoğan Şener Şenlik Şenlikköy Şenol Şentürk Şentürkler Şenyurt Şenyuva Sepetçioğlu Şeref Şerif Sevinç Şevki
+Şeyma Şifa Şifalı Sıfır Sıfırbir Sığacık Sıla Şile Şimal Şimşek Sınırsız Sıralı Şirin Şirinevler Şirinler
+Şirinyalı Şirinyer Şişçi Şişhane Şişman Sitesi Sivas Sivaslı Sofrası Soğanlı Soğuk Soğukkuyu Soğukpınar Söğüş
+Söğüt Söğütönü Söğütözü Şöhret Şöhretler Sokağı Söke Şölen Sönmez Söylemezler Sözer Subaşı Şube Şubesi
+Sudurağı Şükran Şükrü Şükrübey Süleyman Sultanhanı Sultanım Sülün Sümela Sümer Süreyya Sürmeli Sürmene Suruç
+Sütçü Sütlüce Süvari Tadı Tadım Tadın Tadında Tandır Tandoğan Tanrıverdi Tantuni Tantunici Taraklı Tarihi
+Tarık Taşdelen Taşfırın Taşkın Taşlı Tatlı Tatlım Tatlısı Tavacı Tebessüm Tekirdağ Tepeköy Tereyağlı Tesisleri
+Teşvikiye Tıkınak Tırnak Topçam Topçuoğlu Tozanlı Tüccarlar Tuğra Türeli Türk Türkmen Turşucu Uçar Uçarlar
+Üçkuyular Üçler Üçpınar Uğrak Uğur Uğurlu Ulaş Uluçay Uludağ Ulugöl Ümit Ünal Uncalı Üniversite Unkapanı Ünsal
+Ünye Üretim Urfalı Urfalım Ürünler Ürünleri Uşak Üsküdar Üsküp Ustabaşı Ustanın Üstat Üstü Üstün Usulü Üzeyir
+Üzümlü Uzunköprü Vezirköprü VIP Viranşehir Vişne Vişneli Yağcılar Yağız Yağmur Yalçın Yalçınöz Yalı Yalıkavak
+Yalıköy Yalım Yalın Yanı Yanık Yarkın Yaşar Yatağanlı Yayın Yaylabaşı Yaylapınar Yazgülü Yazır Yeğenler Yemeği
+Yemekleri Yengeç Yenidoğan Yenigün Yeniköy Yenişehir Yeşil Yeşilbahçe Yeşilbayır Yeşilçam Yeşildere Yeşilevler Yeşilkent
+Yeşilköy Yeşilli Yeşilova Yeşiltepe Yeşilvadi Yeşilyurt Yiğit Yıl Yıldırım Yıldız Yıldızlı Yılmaz Yılmazlar
+Yoncalı Yörem Yöremiz Yöresel Yörük Yüksel Yükseller Yumurtası Yuvacık Yüzen Zamanı Zeliş Zeytinyağlı
+Zeytinyağlılar Zırh Zübeyir Zühre Zümrüt
+#
+# yanlışı=doğrusu
+Restourant=Restaurant Restuarant=Restaurant Restaruant=Restaurant Resteurant=Restaurant Resturant=Restaurant
+Restauran=Restaurant Restaurat=Restaurant Restautant=Restaurant Retaurant=Restaurant Restoruant=Restaurant
+Restoraunt=Restaurant Restouran=Restaurant Restauranı=Restaurantı Restaurantıı=Restaurantı Rertaurantı=Restaurantı
+Retoran=Restoran Resteron=Restoran Salinu=Salonu Saloni=Salonu Salanu=Salonu Salomu=Salonu Salonuu=Salonu
+Solonu=Salonu Lokantasii=Lokantası Ocakaşı=Ocakbaşı Lahamcun=Lahmacun Lahmacum=Lahmacun
+Lahmucun=Lahmacun Lamacun=Lahmacun Lhmacun=Lahmacun Llahmacun=Lahmacun Kokareç=Kokoreç Kokereç=Kokoreç
+Kokorç=Kokoreç Etlekmek=Etliekmek Yemekeri=Yemekleri Yemekkeri=Yemekleri Yemekları=Yemekleri Albalık=Alabalık
+Mangall=Mangal Forını=Fırını Meşur=Meşhur Mevalana=Mevlana Osmnanlı=Osmanlı Diyarbakr=Diyarbakır
+Akçabat=Akçaabat Sanaiyi=Sanayi Teisisi=Tesisi Yakomoz=Yakamoz Şelala=Şelale Ziafet=Ziyafet Pidecci=Pideci

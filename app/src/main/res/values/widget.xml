@@ -1,0 +1,44 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="widget_title">En yakın 3 lokanta</string>
+    <string name="widget_description">Yakınındaki 3 lokanta ve yol tarifi</string>
+    <string name="widget_empty">Lokantaları görmek için dokun ve yerini seç.</string>
+    <string name="widget_directions">Yol tarifi</string>
+    <string name="widget_sample_name">Örnek Lokantası</string>
+    <string name="widget_sample_detail">640 m · Ev yemeği</string>
+
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_ink">#14202B</color>
+    <color name="widget_muted">#4A5965</color>
+    <color name="widget_accent">#17508C</color>
+    <color name="widget_on_sign">#FFFFFF</color>
+    <color name="widget_on_yellow">#14202B</color>
+
+    <dimen name="widget_corner">22dp</dimen>
+
+    <style name="Widget.Gurme" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="Widget.Gurme.Title">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/widget_ink</item>
+        <item name="android:fontFamily" tools:ignore="UnusedAttribute">@font/barlow_semi_condensed_semibold</item>
+    </style>
+
+    <style name="Widget.Gurme.Name">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/widget_ink</item>
+        <item name="android:fontFamily">@font/barlow_semi_condensed_semibold</item>
+    </style>
+
+    <style name="Widget.Gurme.Detail">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/widget_muted</item>
+        <item name="android:fontFamily">@font/barlow_medium</item>
+        <item name="android:paddingTop">1dp</item>
+    </style>
+</resources>

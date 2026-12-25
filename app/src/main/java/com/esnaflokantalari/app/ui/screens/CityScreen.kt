@@ -1,323 +1,263 @@
 package com.esnaflokantalari.app.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AddCircle
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.rounded.AddLocationAlt
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import com.esnaflokantalari.app.data.listing
 import com.esnaflokantalari.app.model.City
-import com.esnaflokantalari.app.ui.components.RestaurantCard
-import com.esnaflokantalari.app.ui.theme.ChipBackground
-import com.esnaflokantalari.app.ui.theme.Terracotta
-import com.esnaflokantalari.app.ui.theme.TerracottaContainer
+import com.esnaflokantalari.app.model.District
+import com.esnaflokantalari.app.model.FoodCategory
+import com.esnaflokantalari.app.model.Place
+import com.esnaflokantalari.app.ui.components.AppTopBar
+import com.esnaflokantalari.app.ui.components.FoodChip
+import com.esnaflokantalari.app.ui.components.PlateBadge
+import com.esnaflokantalari.app.ui.components.ScreenMargin
+import com.esnaflokantalari.app.ui.components.SecondaryButton
+import com.esnaflokantalari.app.ui.components.SignTitle
+import com.esnaflokantalari.app.ui.components.belowTopBar
+import com.esnaflokantalari.app.ui.components.forList
+import com.esnaflokantalari.app.ui.components.readableWidth
+import com.esnaflokantalari.app.ui.components.restaurantRows
+import com.esnaflokantalari.app.ui.components.sign
+import com.esnaflokantalari.app.ui.formatCount
+import com.esnaflokantalari.app.ui.theme.SignColor
+import kotlinx.coroutines.launch
 
-private const val ALL_DISTRICTS = "Tümü"
-
-@OptIn(ExperimentalMaterial3Api::class)
+/** Bir ilin lokantaları; ilçe ve yemek türüyle süzülür. */
 @Composable
 fun CityScreen(
-    cityName: String,
-    city: City?,
-    favoriteIds: Set<String>,
+    city: City,
+    initialDistrict: String?,
+    place: Place?,
     suggestionCount: Int,
-    onToggleFavorite: (String) -> Unit,
     onBack: () -> Unit,
     onRestaurantClick: (String) -> Unit,
     onSuggestClick: () -> Unit,
 ) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(cityName) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri")
-                    }
-                },
-                actions = {
-                    IconButton(onClick = onSuggestClick) {
-                        Icon(Icons.Filled.AddCircle, contentDescription = "Lokanta öner", tint = Terracotta)
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        val restaurants = city?.restaurants.orEmpty()
+    // Ayrıntıya girip dönünce seçimler kaybolmasın diye kaydedilir.
+    var districtName by rememberSaveable { mutableStateOf(initialDistrict) }
+    var categoryKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var pickingDistrict by rememberSaveable { mutableStateOf(false) }
+    val district = districtName?.let(city::district)
+    val category = categoryKey?.let(FoodCategory::fromKey)
 
-        if (restaurants.isEmpty()) {
-            EmptyCityState(
-                cityName = cityName,
-                tagline = city?.tagline.orEmpty(),
-                suggestionCount = suggestionCount,
-                onSuggestClick = onSuggestClick,
-                modifier = Modifier.fillMaxSize().padding(padding),
-            )
-            return@Scaffold
-        }
+    val restaurants = remember(city, district, category, place) { city.listing(district, category, place) }
+    val listState = rememberLazyListState()
+    val signGone by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
 
-        var selectedTag by remember(cityName) { mutableStateOf(ALL_TAG) }
-        var selectedDistrict by remember(cityName) { mutableStateOf(ALL_DISTRICTS) }
-        val tags = remember(restaurants) {
-            listOf(ALL_TAG) + restaurants.flatMap { it.displayTags }.distinct()
-        }
-        val districts = remember(restaurants) {
-            restaurants.mapNotNull { it.district }.distinct().sorted()
-        }
-        val filtered = remember(restaurants, selectedTag, selectedDistrict) {
-            restaurants
-                .filter { selectedTag == ALL_TAG || selectedTag in it.displayTags }
-                .filter { selectedDistrict == ALL_DISTRICTS || it.district == selectedDistrict }
-        }
-
-        Column(modifier = Modifier.padding(padding)) {
-            city?.tagline?.takeIf { it.isNotBlank() }?.let { tagline ->
-                Text(
-                    tagline,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                )
+    Scaffold(topBar = { AppTopBar(city.name, onBack, showTitle = signGone) }) { padding ->
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.belowTopBar(padding),
+            contentPadding = padding.forList(),
+        ) {
+            item(key = "tabela") {
+                CitySign(city, Modifier.readableWidth().padding(horizontal = ScreenMargin))
             }
-
-            if (districts.isNotEmpty()) {
-                DistrictDropdown(
-                    districts = districts,
-                    selected = selectedDistrict,
-                    onSelect = { selectedDistrict = it },
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                )
-            }
-
-            if (tags.size > 2) {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.padding(bottom = 4.dp),
+            item(key = "secimler") {
+                Column(
+                    modifier = Modifier.readableWidth().padding(vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    items(tags) { tag ->
-                        val selected = tag == selectedTag
-                        Text(
-                            tag,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(50))
-                                .background(if (selected) TerracottaContainer else ChipBackground)
-                                .clickable { selectedTag = tag }
-                                .padding(horizontal = 14.dp, vertical = 8.dp),
-                        )
+                    DistrictButton(
+                        district,
+                        onClick = { pickingDistrict = true },
+                        Modifier.padding(horizontal = ScreenMargin),
+                    )
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = ScreenMargin),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        item { FoodChip(null, selected = category == null, onClick = { categoryKey = null }) }
+                        items(FoodCategory.entries) {
+                            FoodChip(it, selected = category == it, onClick = { categoryKey = it.key })
+                        }
                     }
-                }
-            }
-
-            if (filtered.isEmpty()) {
-                Text(
-                    "$selectedDistrict ilçesinde bu etikette kayıtlı lokanta yok.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(24.dp),
-                )
-            }
-
-            LazyColumn(
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(filtered, key = { it.id }) { restaurant ->
-                    RestaurantCard(
-                        restaurant = restaurant,
-                        isFavorite = favoriteIds.contains(restaurant.id),
-                        onClick = { onRestaurantClick(restaurant.id) },
-                        onToggleFavorite = { onToggleFavorite(restaurant.id) },
+                    Text(
+                        summary(restaurants.size, city, district, place),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = ScreenMargin),
                     )
                 }
+            }
 
-                item {
-                    SuggestPrompt(cityName = cityName, suggestionCount = suggestionCount, onClick = onSuggestClick)
-                }
+            restaurantRows(restaurants, onRestaurantClick, only = category)
+
+            item(key = "oner") {
+                SuggestPrompt(city.name, suggestionCount, onSuggestClick, Modifier.readableWidth().padding(24.dp))
             }
         }
     }
-}
 
-private const val ALL_TAG = "Tümü"
-
-/**
- * İlçe seçimi: alfabetik sıralı, aşağı doğru açılan kaydırmalı bir liste.
- * Şehre ilk girişte "Tümü" seçili gelir, tüm lokantalar gösterilir.
- */
-@Composable
-private fun DistrictDropdown(
-    districts: List<String>,
-    selected: String,
-    onSelect: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    Box(modifier = modifier) {
-        Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(50))
-                .background(ChipBackground)
-                .clickable { expanded = true }
-                .padding(horizontal = 14.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                if (selected == ALL_DISTRICTS) "İlçe: Tümü" else "İlçe: $selected",
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 220.dp),
-            )
-            Icon(Icons.Filled.ArrowDropDown, contentDescription = null, modifier = Modifier.padding(start = 4.dp))
-        }
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            offset = DpOffset(0.dp, 4.dp),
-            // ~5 satır görünür yükseklik; gerisi içeride kaydırılır. Menü tüm
-            // ilçe sayısı kadar uzamayınca aşağıda her zaman yer buluyor ve
-            // butonun üstüne taşmıyor.
-            modifier = Modifier.heightIn(max = 260.dp),
-        ) {
-            DropdownMenuItem(
-                text = { Text(ALL_DISTRICTS) },
-                onClick = { onSelect(ALL_DISTRICTS); expanded = false },
-            )
-            districts.forEach { district ->
-                DropdownMenuItem(
-                    text = { Text(district) },
-                    onClick = { onSelect(district); expanded = false },
-                )
-            }
-        }
+    if (pickingDistrict) {
+        DistrictSheet(
+            city = city,
+            selected = district,
+            onSelect = { districtName = it?.name },
+            onDismiss = { pickingDistrict = false },
+        )
     }
 }
 
 @Composable
-private fun EmptyCityState(
-    cityName: String,
-    tagline: String,
-    suggestionCount: Int,
-    onSuggestClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun CitySign(city: City, modifier: Modifier = Modifier) {
+    val color = SignColor.Blue
     Column(
-        modifier = modifier.padding(28.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        modifier = modifier
+            .fillMaxWidth()
+            .sign(color, corner = 18.dp, rim = 5.dp, line = 2.dp)
+            .padding(horizontal = 20.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Box(
-            modifier = Modifier.size(96.dp).clip(CircleShape).background(TerracottaContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                Icons.Filled.Restaurant,
-                contentDescription = null,
-                tint = Terracotta,
-                modifier = Modifier.size(40.dp),
-            )
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            SignTitle(city.name, color.content, maxSize = 40, maxLines = 1, Modifier.weight(1f))
+            PlateBadge(city.plate, height = 38.dp)
         }
-        Text(
-            "$cityName henüz boş",
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 20.dp),
-        )
-        Text(
-            if (tagline.isNotBlank()) {
-                "$tagline… ama listemizde henüz kayıtlı lokanta yok. İlk öneriyi sen yap!"
-            } else {
-                "Bu şehir için henüz kayıtlı lokanta yok. İlk öneriyi sen yap!"
-            },
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp, bottom = 20.dp),
-        )
-        Button(onClick = onSuggestClick, shape = RoundedCornerShape(50)) {
-            Icon(Icons.Filled.AddCircle, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-            Text("Lokanta Öner")
+        if (city.tagline.isNotBlank()) {
+            Text(city.tagline, style = MaterialTheme.typography.bodyMedium, color = color.content)
         }
-        if (suggestionCount > 0) {
-            Text(
-                "$suggestionCount önerin kayıtlı",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 12.dp),
-            )
+    }
+}
+
+/** "412 lokanta, Gebze merkezine en yakından başlayarak" */
+private fun summary(count: Int, city: City, district: District?, place: Place?): String {
+    if (count == 0) return "Bu seçimle kayıtlı lokanta yok."
+    val start = when {
+        place?.city == city.name -> if (place.isChosen) "${place.district} merkezine" else "sana"
+        district != null -> "${district.name} merkezine"
+        else -> "şehir merkezine"
+    }
+    return "${count.formatCount()} lokanta, $start en yakından başlayarak"
+}
+
+@Composable
+private fun DistrictButton(district: District?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)
+            .clickable(onClickLabel = "İlçe seç", role = Role.DropdownList, onClick = onClick)
+            .heightIn(min = 54.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            district?.name ?: "Tüm ilçeler",
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DistrictSheet(city: City, selected: District?, onSelect: (District?) -> Unit, onDismiss: () -> Unit) {
+    val sheetState = rememberModalBottomSheetState()
+    val scope = rememberCoroutineScope()
+    val districts = remember(city) { city.districts.filter { it.restaurants.isNotEmpty() } }
+
+    // Seçimden sonra sayfa kayarak kapansın.
+    fun choose(district: District?) {
+        onSelect(district)
+        scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() }
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surface,
+        tonalElevation = 0.dp,
+    ) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+            item {
+                DistrictOption("Tüm ilçeler", city.restaurants.size, selected == null, onClick = { choose(null) })
+            }
+            items(districts, key = { it.name }) {
+                DistrictOption(it.name, it.restaurants.size, selected == it, onClick = { choose(it) })
+            }
         }
     }
 }
 
 @Composable
-private fun SuggestPrompt(cityName: String, suggestionCount: Int, onClick: () -> Unit) {
-    Card(
-        shape = RoundedCornerShape(18.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        modifier = Modifier.fillMaxWidth(),
+private fun DistrictOption(name: String, count: Int, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(selected, role = Role.RadioButton, onClick = onClick)
+            .heightIn(min = 54.dp)
+            .padding(horizontal = 24.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                "$cityName'da bildiğin bir yer var mı?",
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                if (suggestionCount > 0) "$suggestionCount önerin kayıtlı. Yenisini ekleyebilirsin."
-                else "Listede olmayan esnaf lokantalarını bize öner.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 4.dp, bottom = 14.dp),
-            )
-            OutlinedButton(onClick = onClick, shape = RoundedCornerShape(50)) {
-                Icon(Icons.Filled.AddCircle, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                Text("Lokanta Öner")
-            }
-        }
+        Text(
+            name,
+            style = if (selected) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f),
+        )
+        Text(count.formatCount(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (selected) Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+    }
+}
+
+@Composable
+private fun SuggestPrompt(cityName: String, suggestionCount: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            "$cityName ilinde bildiğin bir yer mi eksik?",
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            if (suggestionCount > 0) "$suggestionCount önerin kayıtlı. Yenisini ekleyebilirsin."
+            else "Listede olmayan bir esnaf lokantasını önerebilirsin.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        SecondaryButton("Lokanta öner", onClick, Modifier.padding(top = 8.dp), Icons.Rounded.AddLocationAlt)
     }
 }

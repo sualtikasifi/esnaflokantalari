@@ -1,0 +1,10 @@
+<!-- Dumanı tüten kâse: çorba. Renk, kullanıldığı tabeladan gelir. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M15 18.5C12.3 15.14 17.9 14.5 15.1 10.66A1.5 1.5 0 0 1 17.7 9.54C20.7 14.1 15.3 14.9 18 18.2A1.55 1.55 0 0 1 15 18.5ZM22.8 18.5C20.1 14.51 25.7 13.75 22.9 9.19A1.5 1.5 0 0 1 25.5 7.86C28.5 13.27 23.1 14.22 25.8 18.2A1.55 1.55 0 0 1 22.8 18.5ZM30.5 18.5C27.8 15.14 33.4 14.5 30.6 10.66A1.5 1.5 0 0 1 33.2 9.54C36.2 14.1 30.8 14.9 33.5 18.2A1.55 1.55 0 0 1 30.5 18.5ZM6.6 22H41.4C42.4 22 43.1 22.8 43 23.8C42.3 31.4 37.4 37.2 31 39.2V40.2C31 41.2 30.2 42 29.2 42H18.8C17.8 42 17 41.2 17 40.2V39.2C10.6 37.2 5.7 31.4 5 23.8C4.9 22.8 5.6 22 6.6 22Z" />
+</vector>

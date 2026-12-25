@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12 ve üstü. Favoriler ve öneriler, kullanıcı telefon değiştirince
+  gelsin diye kendi yedeğine girer; seçilen ilçe, widget'ın listesi ve
+  hata kaydı girmez.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="datastore/last_city.preferences_pb" />
+        <exclude domain="file" path="last_crash.txt" />
+        <exclude domain="sharedpref" path="widget.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="datastore/last_city.preferences_pb" />
+        <exclude domain="file" path="last_crash.txt" />
+        <exclude domain="sharedpref" path="widget.xml" />
+    </device-transfer>
+</data-extraction-rules>

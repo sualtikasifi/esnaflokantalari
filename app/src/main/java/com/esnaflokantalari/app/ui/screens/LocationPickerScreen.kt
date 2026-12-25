@@ -1,184 +1,152 @@
 package com.esnaflokantalari.app.ui.screens
 
-import android.Manifest
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.esnaflokantalari.app.location.LocationHelper
+import com.esnaflokantalari.app.data.TURKISH_ORDER
 import com.esnaflokantalari.app.model.City
-import com.esnaflokantalari.app.ui.theme.Terracotta
-import com.esnaflokantalari.app.ui.theme.TerracottaContainer
+import com.esnaflokantalari.app.ui.components.AppTopBar
+import com.esnaflokantalari.app.ui.components.NoResults
+import com.esnaflokantalari.app.ui.components.PlaceRow
+import com.esnaflokantalari.app.ui.components.ScreenMargin
+import com.esnaflokantalari.app.ui.components.SearchField
+import com.esnaflokantalari.app.ui.components.belowTopBar
+import com.esnaflokantalari.app.ui.components.forList
+import com.esnaflokantalari.app.ui.components.matching
+import com.esnaflokantalari.app.ui.components.readableWidth
+import com.esnaflokantalari.app.ui.components.rememberLocationRequest
+import com.esnaflokantalari.app.ui.components.sign
+import com.esnaflokantalari.app.ui.theme.SignColor
 
 /**
- * İl/ilçe elle seçimi. Konum açıksa "Konumumu kullan" GPS'ten algılar;
- * kapalıysa kullanıcıyı açmaya yönlendirir ama listeden elle seçmeyi de
- * her zaman açık bırakır — konumu açmak istemeyen kullanıcı takılıp kalmaz.
+ * İl ve ilçe seçimi. Konumunu açmak istemeyen ya da gideceği yere şimdiden bakmak
+ * isteyen kullanıcı için; "Konumumu kullan" da her zaman en üsttedir.
+ *
+ * İzin sonucu ne olursa olsun önceki ekrana dönülür, durum orada görünür.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LocationPickerScreen(
     cities: List<City>,
-    onUseCurrentLocation: () -> Unit,
-    onSelect: (cityName: String, districtName: String?) -> Unit,
+    onUseLocation: () -> Unit,
+    onLocationDenied: (canAskAgain: Boolean) -> Unit,
+    onSelect: (city: String, district: String) -> Unit,
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
-    var selectedCity by remember { mutableStateOf<City?>(null) }
+    var selectedCityName by rememberSaveable { mutableStateOf<String?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val requestLocation = rememberLocationRequest(onUseLocation, onLocationDenied)
+    val sorted = remember(cities) { cities.sortedWith(compareBy(TURKISH_ORDER) { it.name }) }
+    // Yazılan metin ilçe adıyla başlıyorsa il seçmeye gerek kalmadan ilçe önerilir.
+    val matches = remember(sorted, query) { sorted.matching(query) }
+    val city = cities.firstOrNull { it.name == selectedCityName }
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestMultiplePermissions(),
-    ) { granted ->
-        if (granted.values.any { it }) {
-            onUseCurrentLocation()
-        } else {
-            Toast.makeText(
-                context,
-                "Konumu açman gerekiyor. Aşağıdan elle de seçebilirsin.",
-                Toast.LENGTH_LONG,
-            ).show()
-        }
-    }
-
-    fun useCurrentLocation() {
-        if (LocationHelper.hasPermission(context)) {
-            onUseCurrentLocation()
-        } else {
-            permissionLauncher.launch(
-                arrayOf(
-                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                ),
-            )
-        }
-    }
+    // Geri tuşu, ilçe listesinden il listesine döner.
+    BackHandler(enabled = city != null) { selectedCityName = null }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(selectedCity?.name ?: "İl / ilçe seç") },
-                navigationIcon = {
-                    IconButton(onClick = { if (selectedCity != null) selectedCity = null else onBack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri")
-                    }
-                },
+            AppTopBar(
+                title = if (city == null) "Neresi için bakalım?" else "${city.name}: ilçe seç",
+                onBack = { if (city == null) onBack() else selectedCityName = null },
             )
         },
     ) { padding ->
-        val city = selectedCity
-        if (city == null) {
-            Column(modifier = Modifier.padding(padding)) {
-                Card(
-                    onClick = ::useCurrentLocation,
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = TerracottaContainer),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(Icons.Filled.LocationOn, contentDescription = null, tint = Terracotta)
-                        Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
-                            Text("Konumumu kullan", fontWeight = FontWeight.SemiBold)
-                            Text(
-                                "Konum açıksa GPS'ten otomatik algılar",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
+        val listModifier = Modifier.belowTopBar(padding)
+        val listPadding = padding.forList(top = 4.dp)
 
-                Text(
-                    "ya da elle seç",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                )
-
-                LazyColumn(contentPadding = PaddingValues(bottom = 16.dp)) {
-                    items(cities, key = { it.slug }) { c ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { selectedCity = c }
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(c.name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Icon(
-                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
+        if (city != null) {
+            LazyColumn(modifier = listModifier, contentPadding = listPadding) {
+                itemsIndexed(city.districts, key = { _, it -> it.name }) { index, district ->
+                    PlaceRow(
+                        city.plate,
+                        district.name,
+                        detail = null,
+                        onClick = { onSelect(city.name, district.name) },
+                        divided = index > 0,
+                    )
                 }
             }
-        } else {
-            val districts = remember(city) { city.restaurants.mapNotNull { it.district }.distinct().sorted() }
-            LazyColumn(modifier = Modifier.padding(padding), contentPadding = PaddingValues(bottom = 16.dp)) {
-                item {
-                    DistrictRow("Tüm il", onClick = { onSelect(city.name, null) })
+            return@Scaffold
+        }
+
+        LazyColumn(modifier = listModifier, contentPadding = listPadding) {
+            item(key = "konum ve arama") {
+                Column(
+                    modifier = Modifier.readableWidth().padding(start = ScreenMargin, end = ScreenMargin, bottom = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    UseLocationSign(requestLocation)
+                    SearchField(query, onChange = { query = it }, hint = "İl ya da ilçe yaz")
                 }
-                items(districts) { district ->
-                    DistrictRow(district, onClick = { onSelect(city.name, district) })
-                }
+            }
+            if (matches.isEmpty) {
+                item(key = "yok") { NoResults("Bu adla başlayan bir il ya da ilçe yok.", Modifier.readableWidth()) }
+            }
+            itemsIndexed(matches.cities, key = { _, it -> it.plate }) { index, match ->
+                PlaceRow(
+                    match.plate,
+                    match.name,
+                    detail = null,
+                    onClick = { selectedCityName = match.name },
+                    divided = index > 0,
+                )
+            }
+            itemsIndexed(matches.districts, key = { _, (city, it) -> "${city.plate}-${it.name}" }) { index, (city, district) ->
+                PlaceRow(
+                    city.plate,
+                    "${district.name}, ${city.name}",
+                    detail = null,
+                    onClick = { onSelect(city.name, district.name) },
+                    divided = index > 0 || matches.cities.isNotEmpty(),
+                )
             }
         }
     }
 }
 
 @Composable
-private fun DistrictRow(label: String, onClick: () -> Unit) {
+private fun UseLocationSign(onClick: () -> Unit) {
+    val color = SignColor.Blue
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .sign(color, corner = 16.dp, rim = 4.dp, line = 1.5.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(label)
-        Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Icon(Icons.Rounded.MyLocation, contentDescription = null, tint = color.content, modifier = Modifier.size(28.dp))
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("Konumumu kullan", style = MaterialTheme.typography.titleLarge, color = color.content)
+            Text(
+                "Bulunduğun yere en yakın lokantalar",
+                style = MaterialTheme.typography.bodyMedium,
+                color = color.content,
+            )
+        }
     }
 }

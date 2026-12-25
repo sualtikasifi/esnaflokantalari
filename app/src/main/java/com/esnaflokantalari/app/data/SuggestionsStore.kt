@@ -14,7 +14,7 @@ private val SUGGESTIONS_KEY = stringSetPreferencesKey("user_suggestions")
 /**
  * Kullanıcının önerdiği lokantalar. Sunucu maliyeti olmaması için cihazda
  * saklanır; kullanıcı isterse "Bize Gönder" ile e-posta/paylaşım üzerinden
- * iletir. Gelen öneriler aylık güncellemede CSV'ye eklenir.
+ * iletir.
  */
 data class Suggestion(
     val id: String,
