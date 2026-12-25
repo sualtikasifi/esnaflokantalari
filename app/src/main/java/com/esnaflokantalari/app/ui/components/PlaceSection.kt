@@ -124,7 +124,7 @@ fun PlacePrompt(state: PlaceState, actions: PlaceActions, modifier: Modifier = M
 
         if (state is PlaceState.Unknown) {
             Text(
-                "Konumun telefonundan çıkmaz, kaydedilmez.",
+                "Konumun telefonundan çıkmaz.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = color.content,
             )

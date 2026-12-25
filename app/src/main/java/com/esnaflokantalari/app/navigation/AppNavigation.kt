@@ -117,7 +117,11 @@ private val tabs = listOf(
 private val NavBackStackEntry.isTab: Boolean get() = tabs.any { it.route == destination.route }
 
 @Composable
-fun AppNavigation(viewModel: AppViewModel = viewModel()) {
+fun AppNavigation(
+    viewModel: AppViewModel = viewModel(),
+    requestedRestaurant: String? = null,
+    onRequestHandled: () -> Unit = {},
+) {
     val navController: NavHostController = rememberNavController()
 
     val dataset by viewModel.dataset.collectAsState()
@@ -152,6 +156,14 @@ fun AppNavigation(viewModel: AppViewModel = viewModel()) {
             onLocationDenied = viewModel::onLocationDenied,
             onPickPlace = { open(Routes.LOCATION_PICKER) },
         )
+    }
+
+    // Widget'tan bir lokantaya dokunulduysa sayfası açılır; veri yüklenmeden açılmaz.
+    LaunchedEffect(requestedRestaurant, dataset != null, backStackEntry != null) {
+        if (requestedRestaurant != null && dataset != null && backStackEntry != null) {
+            if (requestedRestaurant.isNotEmpty()) navController.navigate(Routes.restaurant(requestedRestaurant))
+            onRequestHandled()
+        }
     }
 
     val showTabs = backStackEntry?.isTab == true

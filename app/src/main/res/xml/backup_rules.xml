@@ -3,4 +3,5 @@
 <full-backup-content>
     <exclude domain="file" path="datastore/last_city.preferences_pb" />
     <exclude domain="file" path="last_crash.txt" />
+    <exclude domain="sharedpref" path="widget.xml" />
 </full-backup-content>

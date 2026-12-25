@@ -87,8 +87,9 @@ fun AboutScreen(dataset: Dataset?, onBack: () -> Unit, onLicenseClick: (asset: S
             Section("Gizlilik") {
                 Text(
                     "Uygulama internete bağlanmaz ve senden bilgi toplamaz. Yaklaşık konumun yalnızca yakındaki " +
-                        "lokantaları sıralamak için telefonunda kullanılır, kaydedilmez. Seçtiğin ilçe, favorilerin " +
-                        "ve önerilerin telefonunda durur. Telefonunun yedeklemesi açıksa favorilerin ve önerilerin " +
+                        "lokantaları sıralamak için telefonunda kullanılır. Ana ekrana widget eklersen, gösterdiği " +
+                        "ilçe ve lokantalar widget'ı kaldırana kadar telefonunda saklanır. Seçtiğin ilçe, favorilerin " +
+                        "ve önerilerin de telefonunda durur. Telefonunun yedeklemesi açıksa favorilerin ve önerilerin " +
                         "kendi Google hesabındaki yedeğe de girer.",
                 )
             }

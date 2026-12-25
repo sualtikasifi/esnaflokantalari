@@ -2,6 +2,7 @@ package com.esnaflokantalari.app
 
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
+import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -25,6 +26,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -49,6 +53,9 @@ class MainActivity : ComponentActivity() {
     private lateinit var viewModel: AppViewModel
     private lateinit var splashScreen: androidx.core.splashscreen.SplashScreen
 
+    /** Widget'tan gelip henüz açılmamış lokanta. */
+    private var requestedRestaurant by mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // En başta kurulur: bu oturumda beklenmeyen bir çökme olursa dosyaya
         // yazılır, bir sonraki açılışta ekranda gösterilir.
@@ -57,6 +64,10 @@ class MainActivity : ComponentActivity() {
 
         splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        // Ekran döndüğünde ya da son uygulamalardan dönüldüğünde aynı istek yinelenmez.
+        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
+            requestedRestaurant = intent.restaurantId()
+        }
 
         if (previousCrash != null) {
             drawBehindSystemBars()
@@ -78,6 +89,19 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         if (::viewModel.isInitialized) viewModel.refreshPlaceIfStale()
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        requestedRestaurant = intent.restaurantId()
+    }
+
+    /** Ana ekrana dönülürken widget güncel listeyi alır (yeni eklendiyse de dolar). */
+    override fun onStop() {
+        super.onStop()
+        if (::viewModel.isInitialized) viewModel.updateWidget()
+    }
+
+    private fun Intent.restaurantId(): String? = data?.takeIf { it.scheme == "gurme" }?.lastPathSegment
 
     private fun startNormalContent() {
         viewModel = ViewModelProvider(this)[AppViewModel::class.java]
@@ -119,7 +143,11 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
                 ) {
-                    AppNavigation(viewModel)
+                    AppNavigation(
+                        viewModel,
+                        requestedRestaurant = requestedRestaurant,
+                        onRequestHandled = { requestedRestaurant = null },
+                    )
                 }
             }
         }

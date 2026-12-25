@@ -13,7 +13,7 @@ Sonuçları:
 
 - **Sıfır maliyet**: API anahtarı, kota, fatura yok
 - **İnternetsiz çalışır**: yolda, çekmeyen yerde liste, arama ve favoriler açılır
-- **Gizlilik**: uygulama konumu kaydetmez, hiçbir yere göndermez
+- **Gizlilik**: konum hiçbir yere gönderilmez
 
 ## Özellikler
 
@@ -25,6 +25,8 @@ Sonuçları:
 - **Lokanta sayfası**: yol tarifi, arama, paylaşma, hemen yakınındaki öteki
   lokantalar; yorum ve fotoğraflar için Google Haritalar'a bağlantı
 - **Favoriler**: telefonda saklanır
+- **Ana ekran widget'ı**: en yakın 3 lokanta ve yol tarifi. Arka planda konum
+  okumaz; uygulama en son nereyi bulduysa onu, saatiyle gösterir
 - **Lokanta öner**: kullanıcının bildiği yeri iletmesi için
 - Karanlık tema, büyük yazı, yan çevrilmiş telefon ve tablet desteği
 

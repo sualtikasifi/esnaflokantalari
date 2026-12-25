@@ -1,5 +1,6 @@
 package com.esnaflokantalari.app.ui
 
+import com.esnaflokantalari.app.widget.NearestWidget
 import android.app.Application
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
@@ -140,7 +141,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Yer, çevresindeki lokantalarla birlikte ekrana gelir. */
     private suspend fun show(place: Place, dataset: Dataset) {
-        _placeState.value = PlaceState.Known(withContext(Dispatchers.Default) { dataset.surroundings(place) })
+        val surroundings = withContext(Dispatchers.Default) { dataset.surroundings(place) }
+        _placeState.value = PlaceState.Known(surroundings)
+        updateWidget()
+    }
+
+    /** Ana ekran widget'ı ekranda görülen yerle aynı listeyi göstersin. */
+    fun updateWidget() {
+        val surroundings = (_placeState.value as? PlaceState.Known)?.surroundings ?: return
+        viewModelScope.launch(Dispatchers.Default) { NearestWidget.refresh(getApplication(), surroundings) }
     }
 
     // --- Lokantalar ---

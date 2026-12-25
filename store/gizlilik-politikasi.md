@@ -23,8 +23,10 @@ kendi cihazınızda durur.
 "Yakınımda" özelliği için **isteğe bağlı** olarak yaklaşık konum izni isteriz.
 
 - Konumunuzu telefonunuzun kendi konum hizmeti bulur
-- Uygulama bu bilgiyi yalnızca çalışırken bellekte tutar; **kaydetmez, hiçbir
-  yere göndermez**, kimseyle paylaşmaz
+- Konumunuz **hiçbir yere gönderilmez** ve kimseyle paylaşılmaz
+- Uygulama koordinatlarınızı kaydetmez; yalnızca çalışırken bellekte tutar. Ana
+  ekrana widget eklerseniz, widget'ın gösterdiği ilçe adı, en yakın 3 lokanta,
+  uzaklıkları ve saati telefonunuzda saklanır
 - İzin vermezseniz ilinizi ve ilçenizi elle seçebilirsiniz; uygulamanın geri
   kalanı normal çalışmaya devam eder
 - İzni istediğiniz zaman telefon ayarlarından geri alabilirsiniz
@@ -36,12 +38,13 @@ Aşağıdakiler cihazınızda tutulur ve uygulamayı silince silinir:
 - Favori lokantalarınız
 - Eklediğiniz lokanta önerileri
 - Elle seçtiğiniz il ve ilçe
+- Widget eklediyseniz gösterdiği liste (widget'ı kaldırınca silinir)
 - Uygulama beklenmedik biçimde kapanırsa hata kaydı (bir sonraki açılışta size
   gösterilir ve silinir)
 
 Telefonunuzun yedeklemesi açıksa favorileriniz ve önerileriniz kendi Google
 hesabınızdaki yedeğe de girer; böylece yeni telefonunuzda geri gelir. Seçtiğiniz
-ilçe ve hata kaydı bu yedeğe girmez. Yedeğe bizim erişimimiz yoktur, telefonunuzun
+ilçe, widget'ın listesi ve hata kaydı bu yedeğe girmez. Yedeğe bizim erişimimiz yoktur, telefonunuzun
 ayarlarından kapatabilir ya da silebilirsiniz.
 
 ## Lokanta önerileri

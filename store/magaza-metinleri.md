@@ -51,10 +51,13 @@ Bekleme yok, dönen çark yok.
 Reklam yok, abonelik yok, gizli ücret yok.
 
 • GİZLİLİK
-Hesap açman gerekmiyor. Hiçbir veri toplamıyoruz. Uygulama konumunu kaydetmez,
-hiçbir yere göndermez.
+Hesap açman gerekmiyor. Hiçbir veri toplamıyoruz. Konumun
+telefonundan çıkmaz.
 
 ★ ÖZELLİKLER
+
+• ANA EKRAN WIDGET'I
+En yakın 3 lokanta ve yol tarifi, uygulamayı açmadan ana ekranında.
 
 • YAKINIMDA
 Bulunduğun yere en yakın lokantaları sıralar. Konumunu açmak istemezsen ilini

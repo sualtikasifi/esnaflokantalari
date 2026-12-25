@@ -37,6 +37,7 @@ import com.esnaflokantalari.app.ui.components.PlaceSign
 import com.esnaflokantalari.app.ui.components.ScreenMargin
 import com.esnaflokantalari.app.ui.components.SearchButton
 import com.esnaflokantalari.app.ui.components.SectionTitle
+import com.esnaflokantalari.app.ui.components.WidgetOffer
 import com.esnaflokantalari.app.ui.components.SignText
 import com.esnaflokantalari.app.ui.components.belowTopBar
 import com.esnaflokantalari.app.ui.components.forList
@@ -89,6 +90,7 @@ fun HomeScreen(
                     }
                     SearchButton("Lokanta, ilçe, şehir ara", onSearchClick, Modifier.fillMaxWidth())
                     CategorySigns(onCategoryClick)
+                    if (known != null) WidgetOffer()
                 }
             }
 
